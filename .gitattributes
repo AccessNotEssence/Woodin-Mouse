@@ -1,0 +1,3 @@
+*.agda linguist-language=Agda
+*.lean linguist-language=Lean
+*.sh linguist-language=Shell text eol=lf

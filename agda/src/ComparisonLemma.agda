@@ -4,10 +4,11 @@
 -- ComparisonLemma.agda: Higher-Dimensional Co-Iteration Filler & Convergence
 -- Part of the 2LTT Fibrant Homotopy Layer (Woodin-Mouse).
 --
--- Models mouse comparison in an ∞-groupoid: when an agent's self-referential
--- actuation splits into two divergent reasoning paths (p, q : x ≡ y), the
--- comparison protocol constructs a 2-dimensional homotopy disk (Square) that
--- annihilates parasitic Cohen forcing shadows (∂² = 0).
+-- Distinguishes two strata of branch comparison in Cubical Type Theory:
+-- 1. Discrete FibrantPremouse states (ℕ × ℕ): convergence of arbitrary parallel
+--    paths is 100% machine-checked via `isSetFibrantPremouse` (no postulate).
+-- 2. Unbounded TransfinitePremouse ∞-groupoid: higher homotopy coherence across
+--    untruncated transfinite iteration trees is isolated as an explicit postulate.
 --------------------------------------------------------------------------------
 
 module ComparisonLemma where
@@ -15,8 +16,8 @@ module ComparisonLemma where
 open import Base
 open import HomotopyPath
 
--- A 2-dimensional homotopy disk (Square) reconciling two divergent paths p and q
--- between initial mouse state M₀ and converged mouse state M_lim.
+-- A 2-dimensional homotopy disk (Square) reconciling two divergent paths
+-- between an initial state M₀ and a converged state M_lim.
 ComparisonSquare : {A : Type₀} {M₀ M_lim : A}
                  → (branch₁ branch₂ : M₀ ≡ M_lim)
                  → Type₀
@@ -27,18 +28,27 @@ trivial-branch-coherence : {A : Type₀} {M₀ M_lim : A} (p : M₀ ≡ M_lim)
                          → ComparisonSquare p p
 trivial-branch-coherence p = refl
 
+-- Verified Discrete Premouse Coherence (Machine-Checked without Postulates):
+-- Any two parallel paths over discrete premouse projections bound a unique square.
+discrete-premouse-convergence :
+  (M N : FibrantPremouse)
+  → (branch₁ branch₂ : M ≡ N)
+  → ComparisonSquare branch₁ branch₂
+discrete-premouse-convergence M N branch₁ branch₂ =
+  isSetFibrantPremouse M N branch₁ branch₂
+
 --------------------------------------------------------------------------------
--- Deep Set-Theoretic Axiomatic Input (Postulated Frontier)
+-- Deep Set-Theoretic Axiomatic Input (Postulated Higher-Groupoid Frontier)
 --
--- Invokes Woodin's HOD / Ultimate L Generic Absoluteness and Mouse Comparison:
--- For any two divergent homotopy paths over a FibrantPremouse preserving the
--- critical point κ, there exists a canonical ComparisonSquare collapsing the
--- Suslin branch divergence into a unique well-founded equilibrium.
+-- Models an untruncated ∞-groupoid of transfinite premice whose higher loop
+-- spaces are not discretely collapsed to ℕ, isolating transfinite mouse
+-- comparison convergence toward `CausaSuiEquilibrium` as an explicit postulate.
 --------------------------------------------------------------------------------
 postulate
-  CausaSuiEquilibrium : FibrantPremouse
+  TransfinitePremouse : Type₀
+  CausaSuiEquilibrium : TransfinitePremouse
 
   coiteration-convergence :
-    (M : FibrantPremouse)
+    (M : TransfinitePremouse)
     → (branch₁ branch₂ : M ≡ CausaSuiEquilibrium)
     → ComparisonSquare branch₁ branch₂

@@ -1,7 +1,6 @@
 # Woodin-Mouse
 
-[![Lean 4 CI](https://img.shields.io/badge/Lean%204%20CI-passing-brightgreen)](https://github.com/AccessNotEssence/Woodin-Mouse)
-[![Agda CI](https://img.shields.io/badge/Agda%20CI-passing-brightgreen)](https://github.com/AccessNotEssence/Woodin-Mouse)
+[![2LTT Verification CI](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml/badge.svg)](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml)
 [![Language](https://img.shields.io/badge/Language-Lean%204%20%7C%20Cubical%20Agda-blue)](https://github.com/AccessNotEssence/Woodin-Mouse)
 [![Theory](https://img.shields.io/badge/Theory-2LTT%20%7C%20Inner%20Models-purple)](https://github.com/AccessNotEssence/Woodin-Mouse)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
@@ -27,21 +26,23 @@ Woodin-Mouse/
 │   └── workflows/
 │       └── ci.yml                 # Automated verification pipeline for Lean 4 & Cubical Agda
 ├── lean/
-│   ├── lakefile.lean              # Lean 4 build configuration (Strict Combinatorial Layer)
+│   ├── lakefile.lean              # Lean 4 build & executable targets (Strict Layer)
 │   ├── lean-toolchain             # Pinned to leanprover/lean4:v4.7.0
+│   ├── Main.lean                  # Executable runtime telemetry & invariant assertions
 │   ├── WoodinMouse.lean           # Root module entry point
 │   └── WoodinMouse/
-│       ├── CriticalPoint.lean     # Locks critical point κ and strict sub-critical invariance
-│       ├── Extender.lean          # Extender proposals & p-adic Kummer carry ratchets
-│       └── ComparisonKernel.lean  # State-machine step transitions and branch pruning
+│       ├── CriticalPoint.lean     # Locks critical point κ & embedding composition
+│       ├── Extender.lean          # Extender proposals & Kummer binary carry ratchets
+│       └── ComparisonKernel.lean  # Verified step transitions, traces & finite convergence
 ├── agda/
 │   ├── woodin-mouse.agda-lib      # Agda library configuration (Fibrant Homotopy Layer)
 │   └── src/
-│       ├── Base.agda              # Cubical core imports & FibrantPremouse signature
-│       ├── HomotopyPath.agda      # Continuum homotopy path (ℵ₁_Meet to ℵ₂_Join)
-│       └── ComparisonLemma.agda   # Higher homotopy squares & co-iteration convergence
+│       ├── Base.agda              # Cubical foundations, FibrantPremouse & isSet proof
+│       ├── HomotopyPath.agda      # Univalent continuum path (ua / uaβ over ℵ₁_Meet ≃ ℵ₂_Join)
+│       └── ComparisonLemma.agda   # Verified discrete squares & transfinite ∞-groupoid frontier
 ├── scripts/
-│   └── run_runtime_demo.sh        # Executable verification telemetry output
+│   └── run_runtime_demo.sh        # Invokes `lake exe woodin-mouse-demo`
+├── .gitattributes                 # Linguist language mapping & LF shell enforcement
 ├── LICENSE                        # CC BY-NC-ND 4.0 International
 └── README.md                      # Dual-Horizon specification & ontological telemetry
 ```
@@ -50,20 +51,20 @@ Woodin-Mouse/
 
 ### Core Verification Engine
 
-This kernel enforces a strict distinction between the fibrant universe of high-dimensional reasoning paths (∞-groupoids in Cubical Agda) and the strict combinatorial scaffolding (Lean 4) governing elementary embeddings j : M → N.
+This kernel separates the fibrant universe of high-dimensional reasoning paths (∞-groupoids in Cubical Agda) from the discrete combinatorial state-machine scaffolding (Lean 4) governing bounded elementary embeddings `j : M → N`.
 
 ```text
-Checking Step 0 -> 1: Embedding verified. Invariant kappa preserved.
-Checking Step 1 -> 2: Iteration branch compared. Well-foundedness holds.
-Checking Step 2 -> 3: Transitive closure validated. Q.E.D.
-Checking Heartbeat : Co-iteration timeout watcher active (Bound: 1000 ticks).
-Verification complete.
+Checking Step 0 -> 1: Extender(crit=16, target=32, ratchet=2) -> MouseState(κ=16, rank=32, ticks=1, wf=true).
+Checking Guardrail  : Sub-critical mutation (crit=8 < κ=16) deterministically pruned.
+Checking Step 1 -> 2: Divergent branches merged at MouseState(κ=16, rank=97, ticks=2, wf=true).
+Checking Heartbeat  : Co-iteration timeout watcher active (Bound: 1000 ticks).
+Verification complete. (Elapsed: 0ms | Status: Ω-VALID)
 ```
 
-| Layer / Module | Verified Mechanized Scope (Machine-Checked) | Postulated Set-Theoretic Frontier (Open Gravity Well) |
+| Layer / Module | Verified Mechanized Scope (100% Machine-Checked) | Postulated / Bounded Set-Theoretic Frontier |
 | :--- | :--- | :--- |
-| **Lean 4 (Strict Layer)** | Immutable critical point κ (`freeze_below`), ExtenderProposal p-adic ratchet admissibility, and ill-founded branch pruning in `step`. | Full transfinite well-foundedness across unbounded ultrapower towers (`sorry` in `comparison_preserves_well_foundedness`). |
-| **Cubical Agda (Fibrant Layer)** | Cubical interval homotopy ContinuumPath (i : I) and definitional endpoint reductions i0 ≡ ℵ₁_Meet and i1 ≡ ℵ₂_Join via `refl`. | Global unique convergence of transfinite mouse iteration trees (`postulate` in `coiteration-convergence`). |
+| **Lean 4 (Strict Layer)** | Zero `sorry` across the entire strict layer: immutable critical point κ (`freeze_below`, `ElementaryEmbedding.comp`), concrete Kummer binary carry ratchet (`binaryCarryCount`), deterministic sub-critical & timeout pruning, multi-step `IterationTrace` invariants, and both synchronized (`synchronized_comparison_converges`) and asynchronous (`comparison_preserves_well_foundedness`) finite convergence. | Discrete finite ordinal indexing (`Nat`) bounded by `maxHeartbeatTicks = 1000` (unbounded transfinite ordinals reside outside the discrete layer). |
+| **Cubical Agda (Fibrant Layer)** | Univalent continuum path `ContinuumPath = ua ContinuumEquiv` over `i : I`, definitional `Glue` endpoint reductions (`i0 ≡ ℵ₁_Meet`, `i1 ≡ ℵ₂_Join`), computational transport (`uaβ`), and constructive `isSet` square coherence (`discrete-premouse-convergence`) for `FibrantPremouse`. | Phase equivalence witness (`ContinuumEquiv`) and untruncated ∞-groupoid co-iteration convergence (`postulate` in `coiteration-convergence` over `TransfinitePremouse`). |
 
 ---
 

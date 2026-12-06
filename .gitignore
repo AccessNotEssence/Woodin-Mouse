@@ -11,9 +11,11 @@ lean/build/
 *.c
 *.out
 
-# Cubical Agda compilation interfaces
+# Cubical Agda compilation interfaces & local library checkouts
 agda/src/*.agdai
+agda/_build/
 *.agdai
+cubical/
 
 # OS & Editor metadata
 .DS_Store

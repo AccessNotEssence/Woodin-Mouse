@@ -21,14 +21,21 @@ jobs:
       - name: Install Elan and Lean 4 Toolchain
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build Strict Layer Kernel (Lake)
+      - name: Cache Lake Build Artifacts
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake
+          key: ${{ runner.os }}-lean-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-
+
+      - name: Build Strict Layer Kernel & Demo Binary (Lake)
         working-directory: ./lean
-        run: |
-          lake build
+        run: lake build
 
-      - name: Execute Runtime Telemetry Demo
+      - name: Execute Verified Runtime Telemetry Demo
         run: |
           chmod +x ./scripts/run_runtime_demo.sh
           ./scripts/run_runtime_demo.sh
@@ -43,14 +50,43 @@ jobs:
       - name: Checkout Woodin-Mouse Repository
         uses: actions/checkout@v4
 
-      - name: Verify Agda Structural Signatures
+      - name: Install Prebuilt Agda v2.8.0 Binary
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "Verifying Cubical Agda module hierarchy in ./agda/src/..."
-          test -f ./agda/woodin-mouse.agda-lib
-          test -f ./agda/src/Base.agda
-          test -f ./agda/src/HomotopyPath.agda
-          test -f ./agda/src/ComparisonLemma.agda
-          grep -q "\-\-cubical" ./agda/src/Base.agda
-          grep -q "ContinuumPath" ./agda/src/HomotopyPath.agda
-          grep -q "coiteration-convergence" ./agda/src/ComparisonLemma.agda
-          echo "Fibrant homotopy signatures validated. Q.E.D."
+          mkdir -p /tmp/agda-release /tmp/agda-bin
+          gh release download v2.8.0 --repo agda/agda --pattern "*linux*.tar.xz" --dir /tmp/agda-release
+          tar -xJf /tmp/agda-release/*linux*.tar.xz -C /tmp/agda-bin
+          AGDA_EXE=$(find /tmp/agda-bin -type f -name "agda" | head -n 1)
+          chmod +x "$AGDA_EXE"
+          dirname "$AGDA_EXE" >> "$GITHUB_PATH"
+          "$AGDA_EXE" --version
+
+      - name: Checkout Compatible Cubical Library (v0.9)
+        uses: actions/checkout@v4
+        with:
+          repository: agda/cubical
+          ref: v0.9
+          path: cubical
+
+      - name: Register Cubical Library with Agda
+        run: |
+          mkdir -p ~/.agda
+          echo "$GITHUB_WORKSPACE/cubical/cubical.agda-lib" >> ~/.agda/libraries
+
+      - name: Cache Cubical Agda Interface Files
+        uses: actions/cache@v4
+        with:
+          path: |
+            cubical/_build
+            agda/_build
+          key: ${{ runner.os }}-agda-2.8.0-cubical-v0.9-${{ hashFiles('agda/**/*.agda') }}
+          restore-keys: |
+            ${{ runner.os }}-agda-2.8.0-cubical-v0.9-
+
+      - name: Typecheck Cubical Agda Modules
+        working-directory: ./agda
+        run: |
+          agda src/Base.agda
+          agda src/HomotopyPath.agda
+          agda src/ComparisonLemma.agda

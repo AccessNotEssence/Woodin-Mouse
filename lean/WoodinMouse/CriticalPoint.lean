@@ -35,7 +35,6 @@ structure ElementaryEmbedding where
 **Theorem 1 (Core Safety Invariance)**:
 Any state transition governed by a valid `ElementaryEmbedding` leaves the
 foundational hardware register (`α = 0`) strictly invariant, provided `κ > 0`.
-Fully verified without `sorry`.
 -/
 theorem zero_stratum_immutable (j : ElementaryEmbedding) (h_pos : 0 < j.kappa) :
     j.map 0 = 0 := by
@@ -47,7 +46,6 @@ theorem zero_stratum_immutable (j : ElementaryEmbedding) (h_pos : 0 < j.kappa) :
 At the critical point `κ`, the embedding strictly transcends the identity
 morphism (`j(κ) ≠ κ`), instantiating non-trivial topological expansion while
 avoiding Kunen's global `V → V` paradox through localized domain bounding.
-Fully verified via `omega`.
 -/
 theorem causa_sui_non_identity (j : ElementaryEmbedding) :
     j.map j.kappa ≠ j.kappa := by
@@ -64,5 +62,42 @@ theorem sub_critical_idempotent (j : ElementaryEmbedding) (α : Nat) (h : α < j
   have h1 : j.map α = α := j.freeze_below α h
   rw [h1]
   exact h1
+
+/--
+**Lemma 4 (Inflationary Lower Bound)**:
+Every strictly monotone ordinal map satisfies `α ≤ j(α)` for all `α`.
+-/
+theorem map_inflationary (j : ElementaryEmbedding) : ∀ (α : Nat), α ≤ j.map α
+  | 0 => by omega
+  | α + 1 => by
+    have ih : α ≤ j.map α := map_inflationary j α
+    have h_step : α < α + 1 := by omega
+    have h_mono : j.map α < j.map (α + 1) := j.monotone α (α + 1) h_step
+    omega
+
+/--
+**Theorem 5 (Coherent Composition of Elementary Embeddings)**:
+Composing two elementary embeddings `j₂ ∘ j₁` with non-decreasing critical points
+(`crit(j₁) ≤ crit(j₂)`) produces a valid `ElementaryEmbedding` whose critical
+point locks onto the ground threshold `crit(j₁)`.
+-/
+def ElementaryEmbedding.comp (j₂ j₁ : ElementaryEmbedding)
+    (h_crit : j₁.kappa ≤ j₂.kappa) : ElementaryEmbedding where
+  kappa := j₁.kappa
+  map := fun α => j₂.map (j₁.map α)
+  freeze_below := by
+    intro α hα
+    have h1 : j₁.map α = α := j₁.freeze_below α hα
+    have h2 : α < j₂.kappa := by omega
+    rw [h1]
+    exact j₂.freeze_below α h2
+  stretch_at_crit := by
+    have h1 : j₁.kappa < j₁.map j₁.kappa := j₁.stretch_at_crit
+    have h2 : j₁.map j₁.kappa ≤ j₂.map (j₁.map j₁.kappa) :=
+      map_inflationary j₂ (j₁.map j₁.kappa)
+    omega
+  monotone := by
+    intro α β hαβ
+    exact j₂.monotone (j₁.map α) (j₁.map β) (j₁.monotone α β hαβ)
 
 end WoodinMouse
