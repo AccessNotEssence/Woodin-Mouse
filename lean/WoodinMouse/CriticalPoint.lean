@@ -87,11 +87,13 @@ def ElementaryEmbedding.comp (j₂ j₁ : ElementaryEmbedding)
   map := fun α => j₂.map (j₁.map α)
   freeze_below := by
     intro α hα
+    dsimp only
     have h1 : j₁.map α = α := j₁.freeze_below α hα
     have h2 : α < j₂.kappa := by omega
     rw [h1]
     exact j₂.freeze_below α h2
   stretch_at_crit := by
+    dsimp only
     have h1 : j₁.kappa < j₁.map j₁.kappa := j₁.stretch_at_crit
     have h2 : j₁.map j₁.kappa ≤ j₂.map (j₁.map j₁.kappa) :=
       map_inflationary j₂ (j₁.map j₁.kappa)

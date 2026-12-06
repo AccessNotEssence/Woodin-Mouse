@@ -13,6 +13,7 @@
 module HomotopyPath where
 
 open import Base
+open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Univalence
 
 -- 1. Dual Topological Phase Extremes & Postulated Phase Equivalence
