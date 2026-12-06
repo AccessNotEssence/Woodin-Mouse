@@ -1,4 +1,4 @@
-{-# OPTIONS --cubical #-}
+{-# OPTIONS --cubical --guardedness #-}
 
 --------------------------------------------------------------------------------
 -- HomotopyPath.agda: Univalent Continuum Phase Homotopy & Boundary Anchoring

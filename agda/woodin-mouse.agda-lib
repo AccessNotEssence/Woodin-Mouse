@@ -1,3 +1,4 @@
 name: woodin-mouse
 depend: cubical
 include: src
+flags: --cubical --guardedness

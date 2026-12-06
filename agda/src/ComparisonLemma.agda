@@ -1,4 +1,4 @@
-{-# OPTIONS --cubical #-}
+{-# OPTIONS --cubical --guardedness #-}
 
 --------------------------------------------------------------------------------
 -- ComparisonLemma.agda: Higher-Dimensional Co-Iteration Filler & Convergence

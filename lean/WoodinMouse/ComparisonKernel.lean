@@ -42,7 +42,7 @@ instance : ToString MouseState where
     s!"MouseState(κ={M.baseKappa}, rank={M.ordinalRank}, ticks={M.ticks}, wf={M.wellFounded})"
 
 /-- Hard co-iteration timeout bound enforced by the kernel watchdog. -/
-def maxHeartbeatTicks : Nat := 1000
+abbrev maxHeartbeatTicks : Nat := 1000
 
 /--
 **Core State-Machine Transition (`step`)**:
@@ -291,14 +291,21 @@ theorem synchronized_comparison_converges (M₁ M₂ : MouseState)
     wellFounded := true
   }
   have h_step1 : step M₁ syncExt = some mLim :=
-    step_accept M₁ syncExt h_wf1 h_bound (by omega) (by omega) (by omega)
+    step_accept M₁ syncExt h_wf1 h_bound
+      (by dsimp [syncExt, syncCrit]; omega)
+      (by dsimp [syncExt]; omega)
+      (by dsimp [syncExt, syncCrit]; omega)
   have h_step2_raw : step M₂ syncExt = some {
       baseKappa   := M₂.baseKappa
       ordinalRank := syncCrit + 1
       ticks       := M₂.ticks + 1
       wellFounded := true
     } :=
-    step_accept M₂ syncExt h_wf2 (by omega) (by omega) (by omega) (by omega)
+    step_accept M₂ syncExt h_wf2
+      (by omega)
+      (by dsimp [syncExt, syncCrit]; omega)
+      (by dsimp [syncExt]; omega)
+      (by dsimp [syncExt, syncCrit]; omega)
   have h_eq_lim : ({
       baseKappa   := M₂.baseKappa
       ordinalRank := syncCrit + 1
@@ -357,9 +364,15 @@ theorem comparison_preserves_well_foundedness (M₁ M₂ : MouseState)
     wellFounded := true
   }
   have hs1 : step M₁ syncExt = some n1 :=
-    step_accept M₁ syncExt h_wf1 h_bound1 (by omega) (by omega) (by omega)
+    step_accept M₁ syncExt h_wf1 h_bound1
+      (by dsimp [syncExt, syncCrit]; omega)
+      (by dsimp [syncExt]; omega)
+      (by dsimp [syncExt, syncCrit]; omega)
   have hs2 : step M₂ syncExt = some n2 :=
-    step_accept M₂ syncExt h_wf2 h_bound2 (by omega) (by omega) (by omega) (by omega)
+    step_accept M₂ syncExt h_wf2 h_bound2
+      (by dsimp [syncExt, syncCrit]; omega)
+      (by dsimp [syncExt]; omega)
+      (by dsimp [syncExt, syncCrit]; omega)
   exact ⟨n1, n2, ⟨IterationTrace.single syncExt hs1⟩, ⟨IterationTrace.single syncExt hs2⟩, rfl, rfl, h_sync, rfl⟩
 
 end WoodinMouse

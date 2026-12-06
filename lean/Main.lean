@@ -32,7 +32,7 @@ def main : IO Unit := do
     crit          := 16
     target        := 32
     carryRatchet  := carry1
-    valid_stretch := by omega
+    valid_stretch := by decide
   }
   let m1 ← match step m0 e1 with
     | some nextState => pure nextState
@@ -45,7 +45,7 @@ def main : IO Unit := do
     crit          := 8
     target        := 24
     carryRatchet  := 1
-    valid_stretch := by omega
+    valid_stretch := by decide
   }
   assertTrue "Sub-critical proposal pruned" (step m1 eSubCrit).isNone
   IO.println "Checking Guardrail  : Sub-critical mutation (crit=8 < κ=16) deterministically pruned."
@@ -62,7 +62,7 @@ def main : IO Unit := do
     crit          := syncCrit
     target        := syncCrit + 1
     carryRatchet  := 2
-    valid_stretch := by omega
+    valid_stretch := by dsimp [syncCrit]; omega
   }
   let mergedA ← match step m1 eSync with
     | some s => pure s

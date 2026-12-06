@@ -1,4 +1,4 @@
-{-# OPTIONS --cubical #-}
+{-# OPTIONS --cubical --guardedness #-}
 
 --------------------------------------------------------------------------------
 -- Base.agda: Fibrant Universe Foundations & Premouse Signatures
