@@ -2,23 +2,29 @@ import WoodinMouse.CriticalPoint
 import WoodinMouse.Extender
 
 /-!
-# ComparisonKernel.lean: Finite Mouse Comparison & Branch Pruning Engine
+# ComparisonKernel.lean: Finite Mouse Comparison, Pruning & Step-Indexed Horizon
 Part of the 2LTT Strict Combinatorial Layer (`Woodin-Mouse`).
 
-## Co-Iteration Consensus Protocol
+## Co-Iteration Consensus & Epistemic Horizon Protocol
 When a self-referential agent undergoes recursive modification, divergent reasoning
 branches form an Iteration Tree `T`. Competing discrete states `M₁` and `M₂` are
-reconciled via bounded mouse comparison:
+reconciled inside a strictly bounded finitary horizon:
 
 1. Single-step transitions (`step`) deterministically prune ill-founded states,
    sub-critical mutations (`E.crit < M.baseKappa`), and expired watchdog ticks
    (`M.ticks ≥ maxHeartbeatTicks`).
-2. Multi-step transition paths (`Reaches`) preserve `baseKappa` and `wellFounded`
-   across arbitrary finite iteration chains.
+2. Multi-step transition traces (`IterationTrace` / `Reaches`) preserve `baseKappa`
+   and `wellFounded` across arbitrary finite iteration chains.
 3. Within the active heartbeat horizon (`ticks < maxHeartbeatTicks`), both
-   synchronized single-step co-iteration (`synchronized_comparison_converges`) and
-   asynchronous multi-step horizon convergence (`comparison_preserves_well_foundedness`)
-   are 100% machine-checked without `sorry`.
+   synchronized single-step common-extender merging
+   (`synchronized_one_step_common_extender_merge`) and asynchronous single-step
+   rank alignment (`asynchronous_one_step_common_rank_merge`) are 100%
+   machine-checked without `sorry`.
+4. **Step-Indexed Inverse System (Internal Boundary vs. External Bulk)**:
+   Finite coherent approximations `StepIndexedBoundary κ n` (`n ≤ 1000`) admit
+   verified downward restriction maps `π_{n+1,n}` (`restrictBoundary`), while any
+   unbounded inverse limit `lim←` across transfinite ordinals remains strictly
+   outside the kernel's epistemic horizon (*No Free Lift*).
 -/
 
 namespace WoodinMouse
@@ -258,25 +264,25 @@ theorem reaches_preserves_well_founded {M N : MouseState}
 
 /--
 Predicate asserting that two synchronized mouse branches `M₁` and `M₂` merge into
-an identical well-founded `MouseState` in a single co-iteration step.
+an identical well-founded `MouseState` in a single step under two extender proposals.
 -/
-def CoIteratesToCommonModel (M₁ M₂ : MouseState) : Prop :=
+def OneStepCommonStateMerge (M₁ M₂ : MouseState) : Prop :=
   ∃ (E₁ E₂ : ExtenderProposal) (M_lim : MouseState),
     step M₁ E₁ = some M_lim ∧ step M₂ E₂ = some M_lim ∧ M_lim.wellFounded = true
 
 /--
-**Theorem (Synchronized Finite Mouse Comparison Convergence)**:
+**Theorem (Synchronized One-Step Common-Extender Merge)**:
 Any two well-founded states sharing `baseKappa` and synchronized `ticks` strictly
-within the heartbeat bound (`ticks < maxHeartbeatTicks`) constructively converge
-to an identical well-founded state `M_lim`. Fully proved without `sorry`.
+within the heartbeat bound (`ticks < maxHeartbeatTicks`) merge into an identical
+well-founded state `M_lim` in one step via a common supremum extender.
 -/
-theorem synchronized_comparison_converges (M₁ M₂ : MouseState)
+theorem synchronized_one_step_common_extender_merge (M₁ M₂ : MouseState)
     (h_wf1 : M₁.wellFounded = true)
     (h_wf2 : M₂.wellFounded = true)
     (h_sync : M₁.baseKappa = M₂.baseKappa)
     (h_epoch : M₁.ticks = M₂.ticks)
     (h_bound : M₁.ticks < maxHeartbeatTicks) :
-    CoIteratesToCommonModel M₁ M₂ := by
+    OneStepCommonStateMerge M₁ M₂ := by
   let syncCrit : Nat := M₁.baseKappa + M₁.ordinalRank + M₂.ordinalRank
   let syncExt : ExtenderProposal := {
     crit          := syncCrit
@@ -319,10 +325,10 @@ theorem synchronized_comparison_converges (M₁ M₂ : MouseState)
 
 /--
 Predicate asserting that two (possibly asynchronous) mouse branches `M₁` and `M₂`
-reach well-founded horizon models `N₁` and `N₂` sharing identical `baseKappa` and
-converged `ordinalRank`.
+reach well-founded states `N₁` and `N₂` sharing identical `baseKappa` and aligned
+`ordinalRank` within the finite horizon.
 -/
-def ConvergesAtHorizon (M₁ M₂ : MouseState) : Prop :=
+def BoundedCommonRankAlignment (M₁ M₂ : MouseState) : Prop :=
   ∃ (N₁ N₂ : MouseState),
     Reaches M₁ N₁ ∧
     Reaches M₂ N₂ ∧
@@ -332,18 +338,18 @@ def ConvergesAtHorizon (M₁ M₂ : MouseState) : Prop :=
     N₁.ordinalRank = N₂.ordinalRank
 
 /--
-**Theorem (Asynchronous Finite Comparison Preserves Well-Foundedness)**:
+**Theorem (Asynchronous One-Step Common-Rank Merge)**:
 Even when two branches `M₁` and `M₂` sit at different iteration ticks, as long as
 both remain well-founded, share `baseKappa`, and have remaining heartbeat budget,
-they constructively co-iterate to a common well-founded ordinal rank without `sorry`.
+a single common supremum extender aligns them to a common well-founded ordinal rank.
 -/
-theorem comparison_preserves_well_foundedness (M₁ M₂ : MouseState)
+theorem asynchronous_one_step_common_rank_merge (M₁ M₂ : MouseState)
     (h_wf1 : M₁.wellFounded = true)
     (h_wf2 : M₂.wellFounded = true)
     (h_sync : M₁.baseKappa = M₂.baseKappa)
     (h_bound1 : M₁.ticks < maxHeartbeatTicks)
     (h_bound2 : M₂.ticks < maxHeartbeatTicks) :
-    ConvergesAtHorizon M₁ M₂ := by
+    BoundedCommonRankAlignment M₁ M₂ := by
   let syncCrit : Nat := M₁.baseKappa + M₁.ordinalRank + M₂.ordinalRank
   let syncExt : ExtenderProposal := {
     crit          := syncCrit
@@ -374,5 +380,117 @@ theorem comparison_preserves_well_foundedness (M₁ M₂ : MouseState)
       (by dsimp [syncExt]; omega)
       (by dsimp [syncExt, syncCrit]; omega)
   exact ⟨n1, n2, ⟨IterationTrace.single syncExt hs1⟩, ⟨IterationTrace.single syncExt hs2⟩, rfl, rfl, h_sync, rfl⟩
+
+/-!
+## Step-Indexed Inverse System: Internal Boundary vs. External Bulk
+
+Every `StepIndexedBoundary κ n` represents a finitary `n`-step approximation living
+strictly inside the **Internal Epistemic Boundary** (`n ≤ maxHeartbeatTicks = 1000`).
+Adjacent levels form an inverse diagram via restriction maps `π_{n+1,n}`:
+
+  `B₀ ←π₁,₀— B₁ ←π₂,₁— ⋯ ←π_{n+1,n}— B_{n+1}`   (`n + 1 ≤ 1000`)
+
+**Epistemic Horizon Discipline (No Free Lift)**:
+While every finite prefix `n ≤ 1000` is constructively verified below, the completed
+projective / inverse limit `lim← B_n` across unbounded transfinite ordinals (the
+**External Bulk** of large-cardinal iterability) is deliberately omitted—no axiom or
+`sorry` is permitted to smuggle an infinite limit across the horizon.
+-/
+
+/-- Verified `n`-step causal history anchored at critical point `kappa`. -/
+inductive BoundedChain (kappa : Nat) : Nat → MouseState → Type where
+  | ground (M₀ : MouseState)
+      (h_ticks : M₀.ticks = 0)
+      (h_kappa : M₀.baseKappa = kappa)
+      (h_wf    : M₀.wellFounded = true) :
+      BoundedChain kappa 0 M₀
+  | extend {n : Nat} {M_prev M_next : MouseState}
+      (prev   : BoundedChain kappa n M_prev)
+      (E      : ExtenderProposal)
+      (h_step : step M_prev E = some M_next) :
+      BoundedChain kappa (n + 1) M_next
+
+/--
+Step-indexed boundary approximation at finite depth `n ≤ maxHeartbeatTicks`
+with locked critical point `kappa` and certified well-foundedness.
+-/
+structure StepIndexedBoundary (kappa : Nat) (n : Nat) where
+  head           : MouseState
+  chain          : BoundedChain kappa n head
+  within_horizon : n ≤ maxHeartbeatTicks
+  ticks_aligned  : head.ticks = n
+  kappa_locked   : head.baseKappa = kappa
+  well_founded   : head.wellFounded = true
+
+private def unpackSuccChain {kappa n : Nat} {M_top : MouseState} :
+    BoundedChain kappa (n + 1) M_top →
+    Σ (M_prev : MouseState),
+      BoundedChain kappa n M_prev ×
+      Σ (E : ExtenderProposal), PLift (step M_prev E = some M_top)
+  | BoundedChain.extend prev E h_step => ⟨_, prev, ⟨E, PLift.up h_step⟩⟩
+
+/--
+**Restriction Map `π_{n+1,n}` (`restrictBoundary`)**:
+Projects a coherent `(n + 1)`-step boundary approximation down to its underlying
+`n`-step predecessor while preserving the horizon bound, `kappa` lock, and `wf`.
+-/
+def restrictBoundary {kappa n : Nat}
+    (B : StepIndexedBoundary kappa (n + 1)) : StepIndexedBoundary kappa n :=
+  let ⟨M_prev, prevChain, ⟨_, ⟨h_step⟩⟩⟩ := unpackSuccChain B.chain
+  have h_unp := step_unpack h_step
+  { head           := M_prev
+    chain          := prevChain
+    within_horizon := by have h := B.within_horizon; omega
+    ticks_aligned  := by
+      have h_t : B.head.ticks = M_prev.ticks + 1 :=
+        congrArg MouseState.ticks h_unp.2.2.2.2
+      have h_bt := B.ticks_aligned
+      omega
+    kappa_locked   := by
+      have h_k : B.head.baseKappa = M_prev.baseKappa :=
+        step_preserves_base_kappa M_prev B.head _ h_step
+      have h_bk := B.kappa_locked
+      omega
+    well_founded   := h_unp.1 }
+
+/--
+**Theorem (Downward Coherence of Restriction Map `π_{n+1,n}`)**:
+Truncating any `(n + 1)`-step boundary state via `restrictBoundary` yields a
+well-founded, `κ`-locked `n`-step state of strictly smaller ordinal rank that
+reaches `B.head` in one verified transition.
+-/
+theorem restrictBoundary_coherent {kappa n : Nat}
+    (B : StepIndexedBoundary kappa (n + 1)) :
+    (restrictBoundary B).head.wellFounded = true ∧
+    (restrictBoundary B).head.baseKappa = kappa ∧
+    (restrictBoundary B).head.ordinalRank < B.head.ordinalRank ∧
+    Reaches (restrictBoundary B).head B.head := by
+  unfold restrictBoundary
+  cases h_u : unpackSuccChain B.chain with
+  | mk M_prev rest =>
+    cases rest with
+    | mk prevChain extPack =>
+      cases extPack with
+      | mk E h_lift =>
+        cases h_lift with
+        | up h_step =>
+          dsimp only
+          have h_unp := step_unpack h_step
+          have h_k : B.head.baseKappa = M_prev.baseKappa :=
+            step_preserves_base_kappa M_prev B.head E h_step
+          have h_bk := B.kappa_locked
+          have h_rank : M_prev.ordinalRank < B.head.ordinalRank :=
+            step_strictly_increases_rank M_prev B.head E h_step
+          exact ⟨h_unp.1, by omega, h_rank, ⟨IterationTrace.single E h_step⟩⟩
+
+/--
+**Theorem (Epistemic Horizon Ceiling — No Free Lift Across `n = 1000`)**:
+At the outer boundary `n = maxHeartbeatTicks`, every further extender transition is
+deterministically pruned (`none`), blocking unverified lifts into the External Bulk.
+-/
+theorem epistemic_horizon_blocks_free_lift {kappa : Nat}
+    (B : StepIndexedBoundary kappa maxHeartbeatTicks) (E : ExtenderProposal) :
+    step B.head E = none :=
+  timeout_prunes_branch B.head E (by have h := B.ticks_aligned; omega)
 
 end WoodinMouse

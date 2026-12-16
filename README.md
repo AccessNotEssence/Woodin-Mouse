@@ -10,6 +10,13 @@
 
 While contemporary set theory pivots toward the Weak Extender Model Conjecture at the transfinite limit of supercompactness, this kernel abstracts the fine-structural iteration dynamics of mice as a finite-state consensus mechanism in 2LTT.
 
+<p align="center">
+  <img src="./assets/woodin-mouse-dna-braiding.svg" alt="Woodin-Mouse 2LTT Dual-Mouse DNA Braiding and Epistemic Horizon Telemetry" width="100%"/>
+</p>
+<p align="center">
+  <em>Dual-Mouse Artin Braid B₂ Co-Iteration &amp; Epistemic Horizon Telemetry — deterministically compiled from <code>agda/src/Render/GenerateBraiding.agda</code> via <code>agda --js</code>.</em>
+</p>
+
 ---
 
 ### Scope & Disclaimer
@@ -33,13 +40,17 @@ Woodin-Mouse/
 │   └── WoodinMouse/
 │       ├── CriticalPoint.lean     # Locks critical point κ & embedding composition
 │       ├── Extender.lean          # Extender proposals & Kummer binary carry ratchets
-│       └── ComparisonKernel.lean  # Verified step transitions, traces & finite convergence
+│       └── ComparisonKernel.lean  # Step transitions, inverse-system horizon & finite merges
 ├── agda/
 │   ├── woodin-mouse.agda-lib      # Agda library configuration (Fibrant Homotopy Layer)
 │   └── src/
 │       ├── Base.agda              # Cubical foundations, FibrantPremouse & isSet proof
 │       ├── HomotopyPath.agda      # Univalent continuum path (ua / uaβ over ℵ₁_Meet ≃ ℵ₂_Join)
-│       └── ComparisonLemma.agda   # Verified discrete squares & transfinite ∞-groupoid frontier
+│       ├── ComparisonLemma.agda   # Verified discrete squares & transfinite ∞-groupoid frontier
+│       └── Render/
+│           └── GenerateBraiding.agda # Agda `--js` 3D Artin B₂ DNA braiding SVG generator
+├── assets/
+│   └── woodin-mouse-dna-braiding.svg # Animated dual-mouse co-iteration & horizon telemetry
 ├── scripts/
 │   └── run_runtime_demo.sh        # Invokes `lake exe woodin-mouse-demo`
 ├── .gitattributes                 # Linguist language mapping & LF shell enforcement
@@ -54,7 +65,7 @@ Woodin-Mouse/
 This kernel separates the fibrant universe of high-dimensional reasoning paths (∞-groupoids in Cubical Agda) from the discrete combinatorial state-machine scaffolding (Lean 4) governing bounded elementary embeddings `j : M → N`.
 
 ```text
-Checking Step 0 -> 1: Extender(crit=16, target=32, ratchet=2) -> MouseState(κ=16, rank=32, ticks=1, wf=true).
+Checking Step 0 -> 1: Extender(crit=16, target=32, ratchet=5) -> MouseState(κ=16, rank=32, ticks=1, wf=true).
 Checking Guardrail  : Sub-critical mutation (crit=8 < κ=16) deterministically pruned.
 Checking Step 1 -> 2: Divergent branches merged at MouseState(κ=16, rank=97, ticks=2, wf=true).
 Checking Heartbeat  : Co-iteration timeout watcher active (Bound: 1000 ticks).
@@ -63,8 +74,8 @@ Verification complete. (Elapsed: 0ms | Status: Ω-VALID)
 
 | Layer / Module | Verified Mechanized Scope (100% Machine-Checked) | Postulated / Bounded Set-Theoretic Frontier |
 | :--- | :--- | :--- |
-| **Lean 4 (Strict Layer)** | Zero `sorry` across the entire strict layer: immutable critical point κ (`freeze_below`, `ElementaryEmbedding.comp`), concrete Kummer binary carry ratchet (`binaryCarryCount`), deterministic sub-critical & timeout pruning, multi-step `IterationTrace` invariants, and both synchronized (`synchronized_comparison_converges`) and asynchronous (`comparison_preserves_well_foundedness`) finite convergence. | Discrete finite ordinal indexing (`Nat`) bounded by `maxHeartbeatTicks = 1000` (unbounded transfinite ordinals reside outside the discrete layer). |
-| **Cubical Agda (Fibrant Layer)** | Univalent continuum path `ContinuumPath = ua ContinuumEquiv` over `i : I`, definitional `Glue` endpoint reductions (`i0 ≡ ℵ₁_Meet`, `i1 ≡ ℵ₂_Join`), computational transport (`uaβ`), and constructive `isSet` square coherence (`discrete-premouse-convergence`) for `FibrantPremouse`. | Phase equivalence witness (`ContinuumEquiv`) and untruncated ∞-groupoid co-iteration convergence (`postulate` in `coiteration-convergence` over `TransfinitePremouse`). |
+| **Lean 4 (Strict Layer)** | Zero `sorry` across the entire strict layer: immutable critical point κ (`freeze_below`, `ElementaryEmbedding.comp`), Kummer binary carry ratchet (`binaryCarryCount`), sub-critical & timeout pruning, multi-step `IterationTrace` invariants, one-step common-extender merges (`synchronized_one_step_common_extender_merge`, `asynchronous_one_step_common_rank_merge`), and the **Step-Indexed Inverse System** (`StepIndexedBoundary κ n` for `n ≤ 1000` with coherent downward restriction maps `π_{n+1,n}` via `restrictBoundary` and `epistemic_horizon_blocks_free_lift`). | Internal Epistemic Boundary capped at `n ≤ maxHeartbeatTicks = 1000`; the completed transfinite inverse limit `lim← B_n` (External Bulk of unbounded mouse iterability) admits *No Free Lift*. |
+| **Cubical Agda (Fibrant Layer & `--js` Telemetry)** | Univalent continuum path `ContinuumPath = ua ContinuumEquiv` over `i : I`, definitional `Glue` endpoint reductions (`i0 ≡ ℵ₁_Meet`, `i1 ≡ ℵ₂_Join`), computational transport (`uaβ`), constructive `isSet` square coherence (`discrete-premouse-convergence`) for `FibrantPremouse`, and `agda --js` 3D Artin $B_2$ SVG telemetry synthesis (`Render.GenerateBraiding`). | Phase equivalence witness (`ContinuumEquiv`) and untruncated ∞-groupoid co-iteration convergence (`postulate` in `coiteration-convergence` over `TransfinitePremouse`). |
 
 ---
 
