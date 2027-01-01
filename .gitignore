@@ -17,6 +17,22 @@ agda/_build/
 *.agdai
 cubical/
 
+# Rocq / Coq compiled artifacts & TLA+ TLC scratch states
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+rocq/.*.aux
+.*.cache
+tla/states/
+
+# Arend compiled binaries & Python bytecode
+arend/bin/
+*.arc
+__pycache__/
+*.pyc
+
 # OS & Editor metadata
 .DS_Store
 Thumbs.db

@@ -1,3 +1,8 @@
 *.agda linguist-language=Agda
 *.lean linguist-language=Lean
+*.v linguist-language=Coq
+*.ard linguist-language=Arend
+*.tla linguist-language=TLA
+*.qasm linguist-language=OpenQASM
+*.py linguist-language=Python
 *.sh linguist-language=Shell text eol=lf

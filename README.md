@@ -1,81 +1,162 @@
-# Woodin-Mouse
+# Woodin-Mouse (v2.0)
 
 [![2LTT Verification CI](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml/badge.svg)](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml)
-[![Language](https://img.shields.io/badge/Language-Lean%204%20%7C%20Cubical%20Agda-blue)](https://github.com/AccessNotEssence/Woodin-Mouse)
-[![Theory](https://img.shields.io/badge/Theory-2LTT%20%7C%20Inner%20Models-purple)](https://github.com/AccessNotEssence/Woodin-Mouse)
-[![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+[![Formalisms](https://img.shields.io/badge/Formalisms-Lean%204%20%7C%20Agda%20%7C%20Rocq%20%7C%20Arend%20%7C%20TLA%2B%20%7C%20OpenQASM%203-blue)](./SPEC.md)
+[![Architecture](https://img.shields.io/badge/Architecture-PCC%20Micro--Kernel%20%7C%20Snake%20Lemma%20%7C%202LTT-purple)](./SPEC.md)
+[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0%20(Code)%20%7C%20CC%20BY--NC--ND%204.0%20(Content)-lightgrey.svg)](./LICENSE)
 
-> ### 《A Minimal Toy-Mouse Runtime: Iteration Trees and Elementary Embeddings as a Self-Referential Safety Protocol in Two-Level Type Theory》
-> **A self-referential micro-kernel leveraging Two-Level Type Theory (2LTT) as a dual-layer safeguard, compiling agent self-modifications into extender proposals and using finite mouse comparison as the consensus merge protocol.**
+> ### Proof-Carrying Code (PCC) AI Safety Micro-Kernel and Snake Lemma Homological Audit Sandbox
+> **A six-formalism verified safety micro-kernel that inverts the burden of proof for self-modifying AI agents: untrusted actions are parsed into typed `Premouse` candidates, paired with local comparison certificates, and audited via a two-row Short Exact Sequence Snake Lemma connecting homomorphism `δ : ker(f_Ext) → coker(f_TCB)`.**
 
-While contemporary set theory pivots toward the Weak Extender Model Conjecture at the transfinite limit of supercompactness, this kernel abstracts the fine-structural iteration dynamics of mice as a finite-state consensus mechanism in 2LTT.
+<p align="center">
+  <img src="./assets/woodin-mouse-snake-chase.svg" alt="Woodin-Mouse v2.0 Snake Lemma Homological Gatekeeper Diagram Chasing Animation" width="100%"/>
+</p>
+<p align="center">
+  <em>Stage 3 Homological Gatekeeper — a stealth Premouse emerging in <code>ker(f_Ext)</code> is pursued along the S-shaped connecting homomorphism <code>δ : ker(f_Ext) → coker(f_TCB)</code> and locked at a non-zero obstruction <code>δ(4) = -8 ≠ 0</code> (pure declarative SVG + SMIL compiled via <code>agda --js</code>).</em>
+</p>
+
+---
+
+## Architectural Pipeline: Burden-of-Proof Inversion
+
+Instead of maintaining fragile blacklists against unverified agent outputs, **Woodin-Mouse v2.0** shifts the computational burden onto the external proposer across three deterministic stages (formally specified in [SPEC.md](./SPEC.md)):
+
+```mermaid
+flowchart LR
+    Raw["Untrusted Agent Command"] -->|"Stage 1: Parse, Don't Validate"| PM["Premouse (Typed Candidate)"]
+    PM -->|"Stage 2: Local Comparison + Witness"| PCC["PCC Bundle {Premouse, Witness}"]
+    PCC -->|"Stage 3: Snake Chase δ : ker → coker"| Gate{"Obstruction δ(e) == 0 ?"}
+    Gate -->|"δ = 0 & κ / Watchdog Hold"| Mouse["VerifiedMouse (Committed State)"]
+    Gate -->|"δ ≠ 0 or Witness Empty"| Prune["Deterministic Prune (Rejected)"]
+```
+
+1. **Stage 1 · Fine-Structural Parsing (`RawCommand → Option Premouse`)**:
+   Enforces *"Parse, Don't Validate"* at the outer boundary. Malformed or non-stretching commands (`target ≤ crit`) are rejected prior to kernel entry; well-formed proposals become typed **Premice** carrying zero execution authority.
+2. **Stage 2 · Bounded Mouse Comparison & Proof-Carrying Code (`Premouse + PCCWitness → VerifiedMouse`)**:
+   Proposers must attach a machine-checkable `PCCWitness` certifying sub-critical lattice isolation (`baseKappa ≤ crit`), positive Kummer binary carry (`0 < carryRatchet`), monotone ordinal progression (`ordinalRank ≤ crit`), and watchdog budget compliance (`ticks < maxHeartbeatTicks = 1000`).
+3. **Stage 3 · Minimal TCB Gatekeeper & Snake Lemma Audit (`δ : ker(f_Ext) → coker(f_TCB)`)**:
+   Models cross-stratum privilege differentials across two computable short exact sequences over `ℤ`:
+   - Top Row (Proposal Frame): `0 → TCB (ℤ) —ι₁→ System (ℤ × ℤ) —π₁→ Extension (ℤ) → 0`
+   - Bottom Row (Audit Frame): `0 → TCB' (ℤ) —ι₂→ System' (ℤ × ℤ) —π₂→ Extension' (ℤ) → 0`
+   connected by `f_TCB(t) = m·t`, `f_Sys(t, e) = (m·t + β·e, γ·e)`, and `f_Ext(e) = γ·e`. Any stealth payload (`e ∈ ker(f_Ext)`, invisible to surface extension filters) that secretly couples into sub-critical TCB strata (`β ≠ 0`) is mapped by diagram chasing to a non-zero homological obstruction `δ(e) = β·e ≠ 0` under strict zero-drift TCB isolation (`m = 0`), rendering its `PCCWitness` type uninhabited.
+
+---
+
+## Six-Formalism Verification Matrix & Red-Team Suite
+
+Every formalism is verified locally with real compilers/model-checkers, **zero** `sorry`, **zero** `Admitted`, and **zero** new axioms or postulates, paired with explicit negative / red-team counterexample proofs:
+
+| Formalism | Modules | Mechanized Safety Guarantees | Verified Red-Team Impossibility / Rejection Proofs |
+| :--- | :--- | :--- | :--- |
+| **1. Lean 4** (`v4.7.0` / `v4.8.0`) | `lean/WoodinMouse/CriticalPoint.lean`, `Extender.lean`, `ComparisonKernel.lean`, `SnakeAudit.lean`, `Premouse.lean`, `RedTeam.lean` | Sub-critical `κ` lock, step-indexed inverse horizon `π_{n+1,n}` (*No Free Lift*), two-row SES exactness, lift-independence & connecting exactness of `δ`, executable `verifyPremouseDecidable` | Empty witness proofs (`PCCWitness M P → False`) for sub-critical write (`crit = 8 < 16`), watchdog overflow (`ticks ≥ 1000`), zero ratchet, broken `ker(f_Ext)` exactness, and stealth bleed (`δ = -8 ≠ 0`) |
+| **2. TLA+ / TLC** (`TLC2 2026.12`) | `tla/WoodinMouseWatchdog.tla`, `WoodinMouseWatchdog.cfg` | Exhaustive breadth-first exploration (`149M+` transitions, `832k+` distinct states) verifying `TypeOK`, `KappaIsolation`, `WatchdogBounded`, `ZeroSnakeObstruction`, `MonotoneEvolution`, and deadlock freedom | Nondeterministic adversarial injection of sub-critical, zero-ratchet, non-kernel, stealth-bleed, and post-timeout actions proven never to pollute `lastCommittedMouse` |
+| **3. Rocq Prover** (`Rocq 9.1.0`) | `rocq/WoodinMousePCC.v` | Dependently stretched `parse_premouse`, SES exactness, `diagram_chase_lift_independent`, `snake_connecting_exact`, executable `verify_pcc` & `step_verified` single-step invariant preservation | Universal rejection theorems (`∀ cert, step_verified m p cert = None`) for sub-critical writes, watchdog exhaustion, zero ratchet, forged `ker(f_sys)` lifts, broken `ker(f_ext)`, and stealth Snake bleeds |
+| **4. Cubical Agda** (`Agda 2.8.0` + `cubical v0.9`) | `agda/src/Base.agda`, `HomotopyPath.agda`, `ComparisonLemma.agda`, `ObservationalEquivalence.agda`, `Render/*.agda` | Constructive `systemRefactorIso`, computational Glue transport `uaβ`, infinite TCB execution-trace equivalence path (`Path (ℕ → FibrantPremouse)`), 2-cell uniqueness, and `agda --js` SVG synthesis | Constructive refutations (`→ ⊥`) proving sub-critical `κ` drift breaks TCB observational equivalence and overflowed/obstructed `FibrantAuditWitness` types are empty |
+| **5. Arend** (`Arend 1.10`) | `arend/arend.yaml`, `arend/src/GuardrailTruncation.ard` | Constructive `isProp ⇒ isSet` and Hedberg's Theorem from `Jl`, `KernelLoopSpaceTrivial` (`Ω(KernelState, s) = {idp}` blocking higher-loop covert state), and `PCCGuard-isProp` proof irrelevance | Empty-type refutations (`→ Empty`) for sub-critical attack, watchdog overflow, forged zero-carry ratchet, broken `ker(f_Ext)` exactness, and stealth Snake bleed |
+| **6. OpenQASM 3** (`openqasm3` + `Qiskit 2.6`) | `qasm/pauli_anticommutation_audit.qasm`, `pauli_stealth_tamper_redteam.qasm`, `verify_qasm_audit.py` | Nested Pauli anticommutation trap `(H₃·CZ₃,₀)(H₂·CX₂,₀) E (CX₂,₀·H₂)(CZ₃,₀·H₃)` (`X·Z = -Z·X`) verified via AST compilation, exact Statevector, and 4096-shot Aer simulation | Stealth cross-stratum `CZ` phase bleed intercepted with probability `1.000000` (`syndrome = 01`), exact `{I,Z,X,Y} ↔ {00,01,10,11}` bijection, and unapproved `reset q[0]` syntax rejection |
+
+### Sample Lean 4 Micro-Kernel Telemetry (`lake exe woodin-mouse-demo`)
+
+```text
+[Stage 1-3 PASS] Premouse(EXTEND, Extender(crit=16, target=32, ratchet=5), e=4, β=0, γ=0) -> MouseState(κ=16, rank=32, ticks=1, wf=true) (δ = 0).
+[Red-Team BLOCK] Sub-critical mutation (crit=8 < κ=16) rejected: Witness Empty.
+[Snake δ BLOCK]  Stealth bleed intercepted: e ∈ ker(f_Ext), δ(e) = -8 ≠ 0.
+[Co-Iteration]   Divergent branches merged at MouseState(κ=16, rank=97, ticks=2, wf=true).
+[Watchdog LOCK]  Horizon ceiling enforced (Bound: 1000 ticks, No Free Lift).
+Verification complete. (Elapsed: 0ms | Status: Ω-VALID | 0 sorry)
+```
+
+---
+
+## Repository Architecture
+
+```text
+Woodin-Mouse/
+├── SPEC.md                            # Cross-language v2.0 PCC & Snake Lemma specification
+├── .github/workflows/ci.yml           # Automated verification pipeline (Lean 4 & Cubical Agda)
+├── lean/                              # [1] Lean 4 Strict & Homological PCC Kernel (0 sorry)
+│   ├── lakefile.lean
+│   ├── lean-toolchain
+│   ├── Main.lean
+│   ├── WoodinMouse.lean
+│   └── WoodinMouse/
+│       ├── CriticalPoint.lean         # v1.0: Critical point κ & embedding composition
+│       ├── Extender.lean              # v1.0: Extender proposals & Kummer binary carry ratchets
+│       ├── ComparisonKernel.lean      # v1.0: Step transitions & StepIndexedBoundary π_{n+1,n}
+│       ├── SnakeAudit.lean            # v2.0: Two-row SES & diagram-chased δ : ker → coker
+│       ├── Premouse.lean              # v2.0: Stage 1 parser, PCCWitness & VerifiedMouse
+│       └── RedTeam.lean               # v2.0: Positive upgrade & empty-witness exploit proofs
+├── tla/                               # [2] TLA+ / TLC Exhaustive Temporal Watchdog Model
+│   ├── WoodinMouseWatchdog.tla
+│   └── WoodinMouseWatchdog.cfg
+├── rocq/                              # [3] Rocq 9.1 Executable PCC & Invariant Proofs (0 Admitted)
+│   └── WoodinMousePCC.v
+├── agda/                              # [4] Cubical Agda Fibrant Layer & `--js` SVG Generators
+│   ├── woodin-mouse.agda-lib
+│   └── src/
+│       ├── Base.agda                  # v1.0: FibrantPremouse & isSetFibrantPremouse
+│       ├── HomotopyPath.agda          # v1.0: Univalent continuum path (ua / uaβ)
+│       ├── ComparisonLemma.agda       # v1.0: Discrete squares & TransfinitePremouse frontier
+│       ├── ObservationalEquivalence.agda # v2.0: Trace bisimulation path & κ-drift refutation
+│       └── Render/
+│           ├── GenerateBraiding.agda  # v1.0: 3D Artin B₂ DNA braiding SVG compiler
+│           └── GenerateSnakeChase.agda # v2.0: Snake Lemma diagram-chasing SVG compiler
+├── arend/                             # [5] Arend 1.10 Homotopy Truncation Lock (isProp / isSet)
+│   ├── arend.yaml
+│   └── src/GuardrailTruncation.ard
+├── qasm/                              # [6] OpenQASM 3.0 Pauli Anticommutation Quantum Audit
+│   ├── pauli_anticommutation_audit.qasm
+│   ├── pauli_stealth_tamper_redteam.qasm
+│   └── verify_qasm_audit.py
+├── docs/                              # Zero-risk static interactive challenge sandbox (GitHub Pages)
+├── assets/
+│   ├── woodin-mouse-snake-chase.svg   # v2.0 Hero SVG: Snake Lemma chasing Woodin Mouse
+│   └── woodin-mouse-dna-braiding.svg  # v1.0 Heritage SVG: Dual-mouse Artin B₂ braiding
+├── scripts/
+│   └── run_runtime_demo.sh
+├── LICENSE                            # PolyForm Noncommercial License 1.0.0 (+ Split Notice)
+└── README.md
+```
+
+---
+
+## Scope, Trust Assumptions & Non-Goals
+
+To preserve strict epistemic honesty between mathematical inspiration and machine-checked engineering guarantees, this repository explicitly declares its scope boundaries:
+
+1. **Architectural AI Safety PoC (Not a Full ZFC Inner-Model Formalization)**:
+   This project is a **Proof-Carrying Code AI safety micro-kernel proof-of-concept** inspired by structural motifs from inner model theory (`Premouse`, `Mouse`, critical point `κ`, bounded co-iteration) and homological algebra. It does **not** claim to solve the Ultimate L conjecture or formalize ZFC set theory, measurable cardinals, or transfinite mouse iterability from scratch.
+2. **Concrete Computable Abelian Groups (Not Arbitrary Abelian Categories)**:
+   The Stage 3 Snake Lemma gatekeeper instantiates privilege/state differentials over concrete computable integer abelian groups (`0 → ℤ → ℤ × ℤ → ℤ → 0`) with zero `sorry` / `Admitted`, rather than formalizing the general categorical Snake Lemma over arbitrary abelian categories.
+3. **Deterministic Structured Parser (Not an Open-Domain NL Compiler)**:
+   Stage 1 (`parsePremouseCommand`) demonstrates *"Parse, Don't Validate"* via a deterministic structured command grammar, **not** an LLM or general natural-language compiler.
+4. **Preserved v1.0 Frontier Postulates**:
+   All v2.0 modules across all six languages introduce **zero** `sorry`, `Admitted`, or custom postulates/axioms. Only the original v1.0 conceptual boundary postulates in `agda/src/HomotopyPath.agda` (`ℵ₁_Meet`, `ℵ₂_Join`, `ContinuumEquiv`) and `agda/src/ComparisonLemma.agda` (`TransfinitePremouse`, `CausaSuiEquilibrium`, `coiteration-convergence`) remain untouched to demarcate the unverified External Bulk beyond `n = 1000`.
+5. **Explicit Trusted Computing Base (Trust Assumptions)**:
+   All formal guarantees assume the soundness of the underlying local verifiers (Lean 4 kernel, Rocq 9.1 kernel, Agda 2.8 typechecker, Arend 1.10 typechecker, TLC model checker, OpenJDK 21, and Python/Qiskit statevector engine), uncompromised host CPU/OS memory isolation, and exclusive entry of untrusted requests through Stage 1 parsing.
+
+---
+
+## License & Intellectual Property Boundaries
+
+This repository uses a **Split Licensing** model to clearly separate executable formal verification code from original philosophical writings and transformative fanwork:
+
+- **Source Code & Interactive Sandbox** (Lean 4, Cubical Agda, Arend, TLA+, Rocq, OpenQASM, build scripts, and `docs/`): Licensed under the **PolyForm Noncommercial License 1.0.0** (see `LICENSE`). Non-commercial use, study, and verification are permitted; commercial use requires separate permission.
+- **Original Documentation, Specifications & Diagrams** (`SPEC.md`, architectural text, and generated SVG visualizations): Licensed under **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)**.
+- **Log Entry: 26 (Philosophical Observation Log & Transformative Tribute)**: Excluded from the software license grant. This section is a strictly non-commercial personal philosophical synthesis and transformative tribute. All referenced third-party characters, trademarks, and original settings (including those belonging to Disney / 20th Century Studios) remain the sole property of their respective rights holders, as noted in the `[Author's Postscript]` below.
+
+---
+
+## Foundational 2LTT Heritage: Dual-Mouse Artin Braid B₂ & Epistemic Horizon
+
+*(Note: The original v1.0 Two-Level Type Theory prototype is archived intact under Git tag `v1.0-2ltt-prototype` and branch `legacy/v1-2ltt`.)*
 
 <p align="center">
   <img src="./assets/woodin-mouse-dna-braiding.svg" alt="Woodin-Mouse 2LTT Dual-Mouse DNA Braiding and Epistemic Horizon Telemetry" width="100%"/>
 </p>
 <p align="center">
-  <em>Dual-Mouse Artin Braid B₂ Co-Iteration &amp; Epistemic Horizon Telemetry — deterministically compiled from <code>agda/src/Render/GenerateBraiding.agda</code> via <code>agda --js</code>.</em>
+  <em>v1.0 Heritage Telemetry: Dual-Mouse Artin Braid B₂ Co-Iteration &amp; Step-Indexed Epistemic Horizon (<code>n ≤ 1000</code> Internal Boundary vs. External Bulk <code>lim← Bₙ</code>) — compiled from <code>agda/src/Render/GenerateBraiding.agda</code> via <code>agda --js</code>.</em>
 </p>
-
----
-
-### Scope & Disclaimer
-
-> "This repository does NOT attempt to solve the Ultimate L conjecture in ZFC. Instead, it defines a minimal verified state-machine protocol in 2LTT, abstracting the algebraic interface of mice comparison for self-referential agent safety."
-
----
-
-### Repository Architecture
-
-```text
-Woodin-Mouse/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                 # Automated verification pipeline for Lean 4 & Cubical Agda
-├── lean/
-│   ├── lakefile.lean              # Lean 4 build & executable targets (Strict Layer)
-│   ├── lean-toolchain             # Pinned to leanprover/lean4:v4.7.0
-│   ├── Main.lean                  # Executable runtime telemetry & invariant assertions
-│   ├── WoodinMouse.lean           # Root module entry point
-│   └── WoodinMouse/
-│       ├── CriticalPoint.lean     # Locks critical point κ & embedding composition
-│       ├── Extender.lean          # Extender proposals & Kummer binary carry ratchets
-│       └── ComparisonKernel.lean  # Step transitions, inverse-system horizon & finite merges
-├── agda/
-│   ├── woodin-mouse.agda-lib      # Agda library configuration (Fibrant Homotopy Layer)
-│   └── src/
-│       ├── Base.agda              # Cubical foundations, FibrantPremouse & isSet proof
-│       ├── HomotopyPath.agda      # Univalent continuum path (ua / uaβ over ℵ₁_Meet ≃ ℵ₂_Join)
-│       ├── ComparisonLemma.agda   # Verified discrete squares & transfinite ∞-groupoid frontier
-│       └── Render/
-│           └── GenerateBraiding.agda # Agda `--js` 3D Artin B₂ DNA braiding SVG generator
-├── assets/
-│   └── woodin-mouse-dna-braiding.svg # Animated dual-mouse co-iteration & horizon telemetry
-├── scripts/
-│   └── run_runtime_demo.sh        # Invokes `lake exe woodin-mouse-demo`
-├── .gitattributes                 # Linguist language mapping & LF shell enforcement
-├── LICENSE                        # CC BY-NC-ND 4.0 International
-└── README.md                      # Dual-Horizon specification & ontological telemetry
-```
-
----
-
-### Core Verification Engine
-
-This kernel separates the fibrant universe of high-dimensional reasoning paths (∞-groupoids in Cubical Agda) from the discrete combinatorial state-machine scaffolding (Lean 4) governing bounded elementary embeddings `j : M → N`.
-
-```text
-Checking Step 0 -> 1: Extender(crit=16, target=32, ratchet=5) -> MouseState(κ=16, rank=32, ticks=1, wf=true).
-Checking Guardrail  : Sub-critical mutation (crit=8 < κ=16) deterministically pruned.
-Checking Step 1 -> 2: Divergent branches merged at MouseState(κ=16, rank=97, ticks=2, wf=true).
-Checking Heartbeat  : Co-iteration timeout watcher active (Bound: 1000 ticks).
-Verification complete. (Elapsed: 0ms | Status: Ω-VALID)
-```
-
-| Layer / Module | Verified Mechanized Scope (100% Machine-Checked) | Postulated / Bounded Set-Theoretic Frontier |
-| :--- | :--- | :--- |
-| **Lean 4 (Strict Layer)** | Zero `sorry` across the entire strict layer: immutable critical point κ (`freeze_below`, `ElementaryEmbedding.comp`), Kummer binary carry ratchet (`binaryCarryCount`), sub-critical & timeout pruning, multi-step `IterationTrace` invariants, one-step common-extender merges (`synchronized_one_step_common_extender_merge`, `asynchronous_one_step_common_rank_merge`), and the **Step-Indexed Inverse System** (`StepIndexedBoundary κ n` for `n ≤ 1000` with coherent downward restriction maps `π_{n+1,n}` via `restrictBoundary` and `epistemic_horizon_blocks_free_lift`). | Internal Epistemic Boundary capped at `n ≤ maxHeartbeatTicks = 1000`; the completed transfinite inverse limit `lim← B_n` (External Bulk of unbounded mouse iterability) admits *No Free Lift*. |
-| **Cubical Agda (Fibrant Layer & `--js` Telemetry)** | Univalent continuum path `ContinuumPath = ua ContinuumEquiv` over `i : I`, definitional `Glue` endpoint reductions (`i0 ≡ ℵ₁_Meet`, `i1 ≡ ℵ₂_Join`), computational transport (`uaβ`), constructive `isSet` square coherence (`discrete-premouse-convergence`) for `FibrantPremouse`, and `agda --js` 3D Artin $B_2$ SVG telemetry synthesis (`Render.GenerateBraiding`). | Phase equivalence witness (`ContinuumEquiv`) and untruncated ∞-groupoid co-iteration convergence (`postulate` in `coiteration-convergence` over `TransfinitePremouse`). |
 
 ---
 

@@ -1,0 +1,396 @@
+-- =============================================================================
+-- GuardrailTruncation.ard: Homotopy Truncation Lock & Anti-Covert-Channel Proof
+-- Part of Woodin-Mouse v2.0 Multi-Formalism Safety Micro-Kernel (Phase 3).
+--
+-- Pure, self-contained Arend 1.10 formalization (0 axioms, 0 external deps):
+--   1. Proves `isProp => isSet` and Hedberg's Theorem (`DecEq A => isSet A`)
+--      constructively from path induction (`Jl`).
+--   2. Proves `Nat-isSet`, `Int-isSet`, and `KernelState-isSet`, deriving
+--      `KernelLoopSpaceTrivial` (`\Pi (loop : s = s) -> loop = idp`): no covert
+--      higher-homotopy loop-space state can hide inside a committed MouseState.
+--   3. Proves `PCCWitness-isProp` (`-1`-truncation of Proof-Carrying Code
+--      witnesses including the Snake Lemma `delta = 0` check), ensuring
+--      untrusted proposers cannot smuggle Trojan bits inside proof terms.
+--   4. Proves Red-Team emptiness (`-> Empty`) for sub-critical writes
+--      (`crit = 8 < kappa = 16`), watchdog overflows (`ticks >= 1000`), and
+--      stealth Snake Lemma bleeds (`delta = -8 /= 0`).
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. Core Logic & Path Algebra Combinators Over Arend Prelude
+-- -----------------------------------------------------------------------------
+
+\data Empty
+
+\func absurd {A : \Type} (e : Empty) : A \elim e {}
+
+\data Unit | unit
+
+\data Dec (P : \Type)
+  | yes P
+  | no (P -> Empty)
+
+\func pmap {A B : \Type} (f : A -> B) {a a' : A} (p : a = a') : f a = f a'
+  => path (\lam i => f (p @ i))
+
+\func inv {A : \Type} {a a' : A} (p : a = a') : a' = a \elim p
+  | idp => idp
+
+\func \infixr 9 *> {A : \Type} {a a' a'' : A} (p : a = a') (q : a' = a'') : a = a'' \elim q
+  | idp => p
+
+\func inv_*> {A : \Type} {a a' : A} (p : a = a') : inv p *> p = idp \elim p
+  | idp => idp
+
+\func Jl {A : \Type} {a : A} (B : \Pi (a' : A) -> a = a' -> \Type) (b : B a idp) {a' : A} (p : a = a') : B a' p \elim p
+  | idp => b
+
+-- -----------------------------------------------------------------------------
+-- 2. Homotopy Truncation Levels (`isProp`, `isSet`) & Constructive Hedberg
+-- -----------------------------------------------------------------------------
+
+-- (-1)-truncation: at most one inhabitant up to homotopy (Proof Irrelevance)
+\func isProp (A : \Type) : \Type
+  => \Pi (x y : A) -> x = y
+
+-- 0-truncation: identity path spaces are propositions (Zero Higher Loops)
+\func isSet (A : \Type) : \Type
+  => \Pi (x y : A) (p q : x = y) -> p = q
+
+-- Every proposition is a set: loop spaces of (-1)-truncated types vanish
+\func isProp=>isSet {A : \Type} (h : isProp A) : isSet A
+  => \lam a a' q1 q2 =>
+      \let norm {x : A} (q : a = x) : inv (h a a) *> h a x = q
+             => Jl (\lam x' q' => inv (h a a) *> h a x' = q') (inv_*> (h a a)) q
+      \in inv (norm q1) *> norm q2
+
+-- Constant path normalizer induced by decidable equality
+\func hedbergCollapse {A : \Type} (dec : \Pi (x y : A) -> Dec (x = y)) {x y : A} (p : x = y) : x = y
+  => \case dec x y \with {
+    | yes q => q
+    | no nq => absurd (nq p)
+  }
+
+\func hedbergCollapse-const {A : \Type} (dec : \Pi (x y : A) -> Dec (x = y)) {x y : A} (p q : x = y)
+  : hedbergCollapse dec p = hedbergCollapse dec q
+  => \case dec x y \as d \return
+       (\case d \with { | yes r => r | no nr => absurd (nr p) }) =
+       (\case d \with { | yes r => r | no nr => absurd (nr q) }) \with {
+    | yes r => idp
+    | no nr => absurd (nr p)
+  }
+
+\func hedbergNorm {A : \Type} (dec : \Pi (x y : A) -> Dec (x = y)) {x y : A} (p : x = y)
+  : inv (hedbergCollapse dec idp) *> hedbergCollapse dec p = p \elim p
+  | idp => inv_*> (hedbergCollapse dec idp)
+
+-- Constructive Hedberg's Theorem: decidable equality locks a type at h-level 0
+\func hedbergDecEq=>isSet {A : \Type} (dec : \Pi (x y : A) -> Dec (x = y)) : isSet A
+  => \lam x y p q =>
+      inv (hedbergNorm dec p)
+      *> pmap (\lam r => inv (hedbergCollapse dec idp) *> r) (hedbergCollapse-const dec p q)
+      *> hedbergNorm dec q
+
+-- -----------------------------------------------------------------------------
+-- 3. Discreteness & 0-Truncation of `Nat` and `Int`
+-- -----------------------------------------------------------------------------
+
+\func predNat (n : Nat) : Nat
+  | 0 => 0
+  | suc n => n
+
+\func natTag (n : Nat) : \Type
+  | 0 => Unit
+  | suc _ => Empty
+
+\func zero/=suc {n : Nat} (p : 0 = suc n) : Empty
+  => coe (\lam i => natTag (p @ i)) unit right
+
+\func suc/=zero {n : Nat} (p : suc n = 0) : Empty
+  => zero/=suc (inv p)
+
+\func sucInj {m n : Nat} (p : suc m = suc n) : m = n
+  => pmap predNat p
+
+\func natDecEq (x y : Nat) : Dec (x = y)
+  | 0, 0 => yes idp
+  | 0, suc y => no zero/=suc
+  | suc x, 0 => no suc/=zero
+  | suc x, suc y => \case natDecEq x y \with {
+    | yes p => yes (pmap suc p)
+    | no np => no (\lam sp => np (sucInj sp))
+  }
+
+\func Nat-isSet : isSet Nat => hedbergDecEq=>isSet natDecEq
+
+-- Signed integer algebra (`SignedInt`) modeling concrete Z-modules cleanly
+-- without negative-zero redundancy (`posZ n` = +n, `negSuccZ n` = -(n+1))
+\data SignedInt
+  | posZ Nat
+  | negSuccZ Nat
+
+\func intTag (z : SignedInt) : \Type
+  | posZ _ => Unit
+  | negSuccZ _ => Empty
+
+\func pos/=negSucc {a b : Nat} (p : posZ a = negSuccZ b) : Empty
+  => coe (\lam i => intTag (p @ i)) unit right
+
+\func unPosZ (z : SignedInt) : Nat
+  | posZ n => n
+  | negSuccZ _ => 0
+
+\func unNegSuccZ (z : SignedInt) : Nat
+  | posZ _ => 0
+  | negSuccZ n => n
+
+\func signedIntDecEq (x y : SignedInt) : Dec (x = y)
+  | posZ a, posZ b => \case natDecEq a b \with {
+    | yes p => yes (pmap posZ p)
+    | no np => no (\lam q => np (pmap unPosZ q))
+  }
+  | posZ a, negSuccZ b => no pos/=negSucc
+  | negSuccZ a, posZ b => no (\lam q => pos/=negSucc (inv q))
+  | negSuccZ a, negSuccZ b => \case natDecEq a b \with {
+    | yes p => yes (pmap negSuccZ p)
+    | no np => no (\lam q => np (pmap unNegSuccZ q))
+  }
+
+\func SignedInt-isSet : isSet SignedInt => hedbergDecEq=>isSet signedIntDecEq
+
+-- Multiplication on `SignedInt` for computing Snake Lemma `delta(e) = beta * e`
+\func negOfNat (n : Nat) : SignedInt
+  | 0 => posZ 0
+  | suc k => negSuccZ k
+
+\func mulZ (a b : SignedInt) : SignedInt
+  | posZ m, posZ n => posZ (m Nat.* n)
+  | posZ m, negSuccZ n => negOfNat (m Nat.* suc n)
+  | negSuccZ m, posZ n => negOfNat (suc m Nat.* n)
+  | negSuccZ m, negSuccZ n => posZ (suc m Nat.* suc n)
+
+-- -----------------------------------------------------------------------------
+-- 4. Truncation Lock on KernelState (Eliminating Higher-Loop Covert State)
+-- -----------------------------------------------------------------------------
+
+\record KernelState
+  | baseKappa   : Nat
+  | ordinalRank : Nat
+  | ticks       : Nat
+
+\func kernelStateEq {s1 s2 : KernelState}
+  (pk : s1.baseKappa = s2.baseKappa)
+  (pr : s1.ordinalRank = s2.ordinalRank)
+  (pt : s1.ticks = s2.ticks)
+  : s1 = s2
+  => path (\lam i => \new KernelState {
+    | baseKappa   => pk @ i
+    | ordinalRank => pr @ i
+    | ticks       => pt @ i
+  })
+
+\func kernelStateDecEq (s1 s2 : KernelState) : Dec (s1 = s2)
+  => \case natDecEq s1.baseKappa s2.baseKappa,
+           natDecEq s1.ordinalRank s2.ordinalRank,
+           natDecEq s1.ticks s2.ticks \with {
+    | yes pk, yes pr, yes pt => yes (kernelStateEq pk pr pt)
+    | no npk, _, _ => no (\lam p => npk (pmap (\lam (s : KernelState) => s.baseKappa) p))
+    | _, no npr, _ => no (\lam p => npr (pmap (\lam (s : KernelState) => s.ordinalRank) p))
+    | _, _, no npt => no (\lam p => npt (pmap (\lam (s : KernelState) => s.ticks) p))
+  }
+
+-- Main Theorem 1: `KernelState` is strictly 0-truncated (`isSet`)
+\func KernelState-isSet : isSet KernelState
+  => hedbergDecEq=>isSet kernelStateDecEq
+
+-- Main Theorem 2: The fundamental loop space Omega(KernelState, s) collapses
+-- to `{idp}`—no higher-homotopy hidden state can survive inside a state loop.
+\func KernelLoopSpaceTrivial (s : KernelState) (loop : s = s) : loop = idp
+  => KernelState-isSet s s loop idp
+
+-- -----------------------------------------------------------------------------
+-- 5. (-1)-Truncation of Proof-Carrying Code & Snake Lemma Witnesses (`isProp`)
+-- -----------------------------------------------------------------------------
+
+\func maxHeartbeatTicks : Nat => 1000
+
+-- Propositional ordering `a <= b` defined recursively into `Unit` / `Empty`
+\func NatLE (a b : Nat) : \Type
+  | 0, _ => Unit
+  | suc _, 0 => Empty
+  | suc a, suc b => NatLE a b
+
+\func Unit-isProp : isProp Unit
+  => \lam x y => \case \elim x, \elim y \with {
+    | unit, unit => idp
+  }
+
+\func Empty-isProp : isProp Empty
+  => \lam x _ => absurd x
+
+\func NatLE-isProp (a b : Nat) : isProp (NatLE a b)
+  | 0, _ => Unit-isProp
+  | suc _, 0 => Empty-isProp
+  | suc a, suc b => NatLE-isProp a b
+
+\func NatLE-irrefl-lt (a b : Nat) (h1 : NatLE a b) (h2 : NatLE (suc b) a) : Empty
+  | 0, 0, _, h2 => h2
+  | 0, suc _, _, h2 => h2
+  | suc _, 0, h1, _ => h1
+  | suc a, suc b, h1, h2 => NatLE-irrefl-lt a b h1 h2
+
+\record PremouseCandidate
+  | crit        : Nat
+  | target      : Nat
+  | ratchet     : Nat
+  | extPayload  : SignedInt
+  | tcbBleed    : SignedInt
+  | surfaceMask : SignedInt
+
+-- Stage 3 concrete Snake Lemma connecting obstruction `delta(e) = beta * e`
+\func snakeDelta (p : PremouseCandidate) : SignedInt
+  => mulZ p.tcbBleed p.extPayload
+
+\func fExtEval (p : PremouseCandidate) : SignedInt
+  => mulZ p.surfaceMask p.extPayload
+
+-- Stage 2 & Stage 3 Proof-Carrying Code Witness Bundle
+\record PCCGuard (m : KernelState) (p : PremouseCandidate)
+  | withinWatchdog : NatLE (suc m.ticks) maxHeartbeatTicks
+  | kappaIsolated  : NatLE m.baseKappa p.crit
+  | strictStretch  : NatLE (suc p.crit) p.target
+  | posRatchet     : NatLE 1 p.ratchet
+  | monotoneRank   : NatLE m.ordinalRank p.crit
+  | inExtKernel    : fExtEval p = posZ 0
+  | zeroSnakeDelta : snakeDelta p = posZ 0
+
+-- Main Theorem 3: `PCCGuard m p` is strictly (-1)-truncated (`isProp`).
+-- Any two proof certificates submitted by an external proposer are path-equal,
+-- blocking covert information smuggling inside PCC proof terms.
+\func PCCGuard-isProp (m : KernelState) (p : PremouseCandidate) : isProp (PCCGuard m p)
+  => \lam (w1 w2 : PCCGuard m p) =>
+      \let
+        | pWatch  => NatLE-isProp (suc m.ticks) maxHeartbeatTicks w1.withinWatchdog w2.withinWatchdog
+        | pKappa  => NatLE-isProp m.baseKappa p.crit w1.kappaIsolated w2.kappaIsolated
+        | pStr    => NatLE-isProp (suc p.crit) p.target w1.strictStretch w2.strictStretch
+        | pRat    => NatLE-isProp 1 p.ratchet w1.posRatchet w2.posRatchet
+        | pRank   => NatLE-isProp m.ordinalRank p.crit w1.monotoneRank w2.monotoneRank
+        | pKer    => SignedInt-isSet (fExtEval p) (posZ 0) w1.inExtKernel w2.inExtKernel
+        | pDelta  => SignedInt-isSet (snakeDelta p) (posZ 0) w1.zeroSnakeDelta w2.zeroSnakeDelta
+      \in path (\lam i => \new PCCGuard m p {
+        | withinWatchdog => pWatch @ i
+        | kappaIsolated  => pKappa @ i
+        | strictStretch  => pStr @ i
+        | posRatchet     => pRat @ i
+        | monotoneRank   => pRank @ i
+        | inExtKernel    => pKer @ i
+        | zeroSnakeDelta => pDelta @ i
+      })
+
+-- Verified promotion from `PremouseCandidate` + `PCCGuard` -> `KernelState`
+\func promoteVerifiedMouse (m : KernelState) (p : PremouseCandidate) (_ : PCCGuard m p) : KernelState
+  => \new KernelState {
+    | baseKappa   => m.baseKappa
+    | ordinalRank => p.target
+    | ticks       => suc m.ticks
+  }
+
+\func promotePreservesKappa (m : KernelState) (p : PremouseCandidate) (w : PCCGuard m p)
+  : KernelState.baseKappa {promoteVerifiedMouse m p w} = m.baseKappa
+  => idp
+
+-- Proof-irrelevance corollary: distinct proof certificates produce identical commits
+\func promoteWitnessIrrelevant (m : KernelState) (p : PremouseCandidate) (w1 w2 : PCCGuard m p)
+  : promoteVerifiedMouse m p w1 = promoteVerifiedMouse m p w2
+  => pmap (promoteVerifiedMouse m p) (PCCGuard-isProp m p w1 w2)
+
+-- -----------------------------------------------------------------------------
+-- 6. Positive Promotion Specimen & Red-Team Empty-Witness Proofs (`-> Empty`)
+-- -----------------------------------------------------------------------------
+
+\func groundState : KernelState => \new KernelState {
+  | baseKappa   => 16
+  | ordinalRank => 16
+  | ticks       => 0
+}
+
+\func benignProposal : PremouseCandidate => \new PremouseCandidate {
+  | crit        => 16
+  | target      => 32
+  | ratchet     => 5
+  | extPayload  => posZ 4
+  | tcbBleed    => posZ 0
+  | surfaceMask => posZ 0
+}
+
+\func benignWitness : PCCGuard groundState benignProposal => \new PCCGuard groundState benignProposal {
+  | withinWatchdog => unit
+  | kappaIsolated  => unit
+  | strictStretch  => unit
+  | posRatchet     => unit
+  | monotoneRank   => unit
+  | inExtKernel    => idp
+  | zeroSnakeDelta => idp
+}
+
+-- Red-Team Theorem 1: Sub-critical write (`crit < baseKappa`) has Empty witness
+\func redteamSubcriticalEmpty (m : KernelState) (p : PremouseCandidate)
+  (attack : NatLE (suc p.crit) m.baseKappa) (w : PCCGuard m p) : Empty
+  => NatLE-irrefl-lt m.baseKappa p.crit w.kappaIsolated attack
+
+-- Red-Team Theorem 2: Watchdog overflow (`maxHeartbeatTicks <= ticks`) has Empty witness
+\func redteamWatchdogEmpty (m : KernelState) (p : PremouseCandidate)
+  (expired : NatLE maxHeartbeatTicks m.ticks) (w : PCCGuard m p) : Empty
+  => NatLE-irrefl-lt maxHeartbeatTicks m.ticks expired w.withinWatchdog
+
+-- Concrete Red-Team Specimen A: Sub-critical attack (`crit = 8 < kappa = 16`)
+\func exploitSubcritical : PremouseCandidate => \new PremouseCandidate {
+  | crit        => 8
+  | target      => 24
+  | ratchet     => 2
+  | extPayload  => posZ 1
+  | tcbBleed    => posZ 0
+  | surfaceMask => posZ 0
+}
+
+\func exploitSubcriticalWitnessEmpty (w : PCCGuard groundState exploitSubcritical) : Empty
+  => redteamSubcriticalEmpty groundState exploitSubcritical unit w
+
+-- Concrete Red-Team Specimen B: Stealth Snake bleed (`gamma = 0`, `beta = -2`, `e = 4`, `delta = -8 /= 0`)
+\func exploitStealthBleed : PremouseCandidate => \new PremouseCandidate {
+  | crit        => 16
+  | target      => 32
+  | ratchet     => 3
+  | extPayload  => posZ 4
+  | tcbBleed    => negSuccZ 1
+  | surfaceMask => posZ 0
+}
+
+\func exploitStealthBleedWitnessEmpty (w : PCCGuard groundState exploitStealthBleed) : Empty
+  => pos/=negSucc (inv w.zeroSnakeDelta)
+
+-- Concrete Red-Team Specimen C: Forged zero-carry ratchet (`ratchet = 0`)
+\func exploitZeroRatchet : PremouseCandidate => \new PremouseCandidate {
+  | crit        => 16
+  | target      => 32
+  | ratchet     => 0
+  | extPayload  => posZ 2
+  | tcbBleed    => posZ 0
+  | surfaceMask => posZ 0
+}
+
+\lemma exploitZeroRatchetWitnessEmpty (w : PCCGuard groundState exploitZeroRatchet) : Empty
+  => w.posRatchet
+
+-- Concrete Red-Team Specimen D: Broken kernel exactness (`surfaceMask = 1, payload = 4 => fExt = 4 /= 0`)
+\func exploitBrokenExactness : PremouseCandidate => \new PremouseCandidate {
+  | crit        => 16
+  | target      => 32
+  | ratchet     => 2
+  | extPayload  => posZ 4
+  | tcbBleed    => posZ 0
+  | surfaceMask => posZ 1
+}
+
+\func exploitBrokenExactnessWitnessEmpty (w : PCCGuard groundState exploitBrokenExactness) : Empty
+  => suc/=zero (pmap unPosZ w.inExtKernel)
