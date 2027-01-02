@@ -1,6 +1,6 @@
 # Woodin-Mouse (v2.0)
 
-[![2LTT Verification CI](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml/badge.svg)](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml)
+[![Six-Formalism Verification CI](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml/badge.svg)](https://github.com/AccessNotEssence/Woodin-Mouse/actions/workflows/ci.yml)
 [![Formalisms](https://img.shields.io/badge/Formalisms-Lean%204%20%7C%20Agda%20%7C%20Rocq%20%7C%20Arend%20%7C%20TLA%2B%20%7C%20OpenQASM%203-blue)](./SPEC.md)
 [![Architecture](https://img.shields.io/badge/Architecture-PCC%20Micro--Kernel%20%7C%20Snake%20Lemma%20%7C%202LTT-purple)](./SPEC.md)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0%20(Code)%20%7C%20CC%20BY--NC--ND%204.0%20(Content)-lightgrey.svg)](./LICENSE)
@@ -48,7 +48,7 @@ Every formalism is verified locally with real compilers/model-checkers, **zero**
 
 | Formalism | Modules | Mechanized Safety Guarantees | Verified Red-Team Impossibility / Rejection Proofs |
 | :--- | :--- | :--- | :--- |
-| **1. Lean 4** (`v4.7.0` / `v4.8.0`) | `lean/WoodinMouse/CriticalPoint.lean`, `Extender.lean`, `ComparisonKernel.lean`, `SnakeAudit.lean`, `Premouse.lean`, `RedTeam.lean` | Sub-critical `κ` lock, step-indexed inverse horizon `π_{n+1,n}` (*No Free Lift*), two-row SES exactness, lift-independence & connecting exactness of `δ`, executable `verifyPremouseDecidable` | Empty witness proofs (`PCCWitness M P → False`) for sub-critical write (`crit = 8 < 16`), watchdog overflow (`ticks ≥ 1000`), zero ratchet, broken `ker(f_Ext)` exactness, and stealth bleed (`δ = -8 ≠ 0`) |
+| **1. Lean 4** (`v4.8.0`) | `lean/WoodinMouse/CriticalPoint.lean`, `Extender.lean`, `ComparisonKernel.lean`, `SnakeAudit.lean`, `Premouse.lean`, `RedTeam.lean` | Sub-critical `κ` lock, step-indexed inverse horizon `π_{n+1,n}` (*No Free Lift*), two-row SES exactness, lift-independence & connecting exactness of `δ`, executable `verifyPremouseDecidable` | Empty witness proofs (`PCCWitness M P → False`) for sub-critical write (`crit = 8 < 16`), watchdog overflow (`ticks ≥ 1000`), zero ratchet, broken `ker(f_Ext)` exactness, and stealth bleed (`δ = -8 ≠ 0`) |
 | **2. TLA+ / TLC** (`TLC2 2026.12`) | `tla/WoodinMouseWatchdog.tla`, `WoodinMouseWatchdog.cfg` | Exhaustive breadth-first exploration (`149M+` transitions, `832k+` distinct states) verifying `TypeOK`, `KappaIsolation`, `WatchdogBounded`, `ZeroSnakeObstruction`, `MonotoneEvolution`, and deadlock freedom | Nondeterministic adversarial injection of sub-critical, zero-ratchet, non-kernel, stealth-bleed, and post-timeout actions proven never to pollute `lastCommittedMouse` |
 | **3. Rocq Prover** (`Rocq 9.1.0`) | `rocq/WoodinMousePCC.v` | Dependently stretched `parse_premouse`, SES exactness, `diagram_chase_lift_independent`, `snake_connecting_exact`, executable `verify_pcc` & `step_verified` single-step invariant preservation | Universal rejection theorems (`∀ cert, step_verified m p cert = None`) for sub-critical writes, watchdog exhaustion, zero ratchet, forged `ker(f_sys)` lifts, broken `ker(f_ext)`, and stealth Snake bleeds |
 | **4. Cubical Agda** (`Agda 2.8.0` + `cubical v0.9`) | `agda/src/Base.agda`, `HomotopyPath.agda`, `ComparisonLemma.agda`, `ObservationalEquivalence.agda`, `Render/*.agda` | Constructive `systemRefactorIso`, computational Glue transport `uaβ`, infinite TCB execution-trace equivalence path (`Path (ℕ → FibrantPremouse)`), 2-cell uniqueness, and `agda --js` SVG synthesis | Constructive refutations (`→ ⊥`) proving sub-critical `κ` drift breaks TCB observational equivalence and overflowed/obstructed `FibrantAuditWitness` types are empty |
@@ -82,7 +82,7 @@ The [`docs/`](./docs/index.html) directory hosts a pure client-side **PCC & Snak
 ```text
 Woodin-Mouse/
 ├── SPEC.md                            # Cross-language v2.0 PCC & Snake Lemma specification
-├── .github/workflows/ci.yml           # Automated verification pipeline (Lean 4 & Cubical Agda)
+├── .github/workflows/ci.yml           # Six-formalism parallel CI matrix (Lean, Agda, TLA+, Rocq, Arend, OpenQASM)
 ├── lean/                              # [1] Lean 4 Strict & Homological PCC Kernel (0 sorry)
 │   ├── lakefile.lean
 │   ├── lean-toolchain

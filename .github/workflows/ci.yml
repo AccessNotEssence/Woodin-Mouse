@@ -1,4 +1,4 @@
-name: 2LTT Micro-Kernel Verification CI
+name: Woodin-Mouse v2.0 Six-Formalism Verification CI
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 
 jobs:
   # ----------------------------------------------------------------------------
-  # Layer 1: Strict Combinatorial Layer (Lean 4)
+  # Formalism 1: Lean 4 — Strict Combinatorial & Homological Snake Audit Kernel
   # ----------------------------------------------------------------------------
   lean-strict-layer:
     name: Lean 4 CI
@@ -31,7 +31,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-lean-
 
-      - name: Build Strict Layer Kernel & Demo Binary (Lake)
+      - name: Build Strict & Homological PCC Kernel (Lake)
         working-directory: ./lean
         run: lake build
 
@@ -41,10 +41,10 @@ jobs:
           ./scripts/run_runtime_demo.sh
 
   # ----------------------------------------------------------------------------
-  # Layer 2: Fibrant Homotopy Layer (Cubical Agda)
+  # Formalism 2: Cubical Agda — Fibrant Univalence, Trace Equivalence & JS SVGs
   # ----------------------------------------------------------------------------
   agda-fibrant-layer:
-    name: Agda CI
+    name: Cubical Agda CI
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Woodin-Mouse Repository
@@ -84,9 +84,161 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-agda-2.8.0-cubical-v0.9-
 
-      - name: Typecheck Cubical Agda Modules
+      - name: Typecheck Cubical Agda v1.0 & v2.0 Modules
         working-directory: ./agda
         run: |
           agda src/Base.agda
           agda src/HomotopyPath.agda
           agda src/ComparisonLemma.agda
+          agda src/ObservationalEquivalence.agda
+
+      - name: Verify Declarative Agda-to-JS SVG Generators
+        working-directory: ./agda
+        run: |
+          mkdir -p /tmp/agda-js-out
+          agda --no-libraries --js -i src --compile-dir=/tmp/agda-js-out src/Render/GenerateBraiding.agda
+          agda --no-libraries --js -i src --compile-dir=/tmp/agda-js-out src/Render/GenerateSnakeChase.agda
+
+  # ----------------------------------------------------------------------------
+  # Formalism 3: TLA+ / TLC — Exhaustive Watchdog & Temporal Safety Model Check
+  # ----------------------------------------------------------------------------
+  tlaplus-watchdog-layer:
+    name: TLA+ / TLC CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Woodin-Mouse Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up OpenJDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache TLA+ Tools JAR
+        uses: actions/cache@v4
+        with:
+          path: /tmp/tla
+          key: ${{ runner.os }}-tla2tools-v1.8.0
+
+      - name: Download TLA+ Tools (tla2tools.jar v1.8.0)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/tla
+          if [ ! -f /tmp/tla/tla2tools.jar ]; then
+            gh release download v1.8.0 --repo tlaplus/tlaplus --pattern "tla2tools.jar" --dir /tmp/tla \
+              || curl -fL https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar -o /tmp/tla/tla2tools.jar
+          fi
+          test -s /tmp/tla/tla2tools.jar
+
+      - name: Execute TLC Exhaustive Model Check (WoodinMouseWatchdog)
+        working-directory: ./tla
+        run: |
+          java -XX:+UseParallelGC -cp /tmp/tla/tla2tools.jar tlc2.TLC \
+            -workers auto \
+            -cleanup \
+            -metadir /tmp/tlc-states \
+            -config WoodinMouseWatchdog.cfg \
+            WoodinMouseWatchdog.tla
+
+  # ----------------------------------------------------------------------------
+  # Formalism 4: Rocq Prover — Executable PCC Gatekeeper & Invariant Proofs
+  # ----------------------------------------------------------------------------
+  rocq-pcc-layer:
+    name: Rocq Prover CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Woodin-Mouse Repository
+        uses: actions/checkout@v4
+
+      - name: Compile and Verify All Rocq Modules (rocq/rocq-prover:9.1)
+        run: |
+          chmod -R a+rwX "$GITHUB_WORKSPACE/rocq"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/home/rocq/workspace" \
+            -w /home/rocq/workspace \
+            rocq/rocq-prover:9.1 \
+            bash -c '
+              set -euo pipefail
+              if command -v opam >/dev/null 2>&1; then
+                eval "$(opam env)"
+              fi
+              coqc --version
+              shopt -s nullglob
+              v_files=(rocq/*.v)
+              test "${#v_files[@]}" -gt 0
+              for f in "${v_files[@]}"; do
+                echo "Compiling $f ..."
+                coqc "$f"
+              done
+            '
+
+  # ----------------------------------------------------------------------------
+  # Formalism 5: Arend — Homotopy Truncation Lock (isProp / isSet / Hedberg)
+  # ----------------------------------------------------------------------------
+  arend-truncation-layer:
+    name: Arend HoTT CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Woodin-Mouse Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up OpenJDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Arend Compiler JAR
+        uses: actions/cache@v4
+        with:
+          path: /tmp/arend
+          key: ${{ runner.os }}-arend-v1.10
+
+      - name: Download Arend v1.10 Compiler JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/arend
+          if [ -z "$(find /tmp/arend -maxdepth 1 -type f -name '*.jar' -print -quit)" ]; then
+            gh release download v1.10 --repo JetBrains/Arend --pattern "*.jar" --dir /tmp/arend \
+              || curl -fL https://github.com/JetBrains/Arend/releases/download/v1.10/Arend.jar -o /tmp/arend/Arend.jar
+          fi
+          AREND_JAR=$(find /tmp/arend -maxdepth 1 -type f -name "*.jar" | head -n 1)
+          test -n "$AREND_JAR"
+          echo "AREND_JAR=$AREND_JAR" >> "$GITHUB_ENV"
+
+      - name: Typecheck Arend GuardrailTruncation Module
+        run: |
+          java -jar "$AREND_JAR" "$GITHUB_WORKSPACE/arend"
+          test -n "$(find "$GITHUB_WORKSPACE/arend/bin" -name 'GuardrailTruncation.arc' -print -quit)"
+
+  # ----------------------------------------------------------------------------
+  # Formalism 6: OpenQASM 3.0 — Pauli Anticommutation Quantum Tamper Audit
+  # ----------------------------------------------------------------------------
+  openqasm-quantum-layer:
+    name: OpenQASM 3.0 CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Woodin-Mouse Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache Pip Wheel Archive
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-qasm3-v2
+
+      - name: Install OpenQASM 3 & Qiskit Aer Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy openqasm3 qiskit qiskit-aer
+
+      - name: Execute OpenQASM 3.0 Pauli Anticommutation Verifier
+        run: python qasm/verify_qasm_audit.py
