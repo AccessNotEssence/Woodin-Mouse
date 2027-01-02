@@ -159,19 +159,30 @@ jobs:
             -v "$GITHUB_WORKSPACE:/home/rocq/workspace" \
             -w /home/rocq/workspace \
             rocq/rocq-prover:9.1 \
-            bash -c '
+            bash -lc '
               set -euo pipefail
               if command -v opam >/dev/null 2>&1; then
                 eval "$(opam env)"
               fi
-              coqc --version
               shopt -s nullglob
               v_files=(rocq/*.v)
               test "${#v_files[@]}" -gt 0
-              for f in "${v_files[@]}"; do
-                echo "Compiling $f ..."
-                coqc "$f"
-              done
+              if command -v rocq >/dev/null 2>&1; then
+                rocq -v
+                for f in "${v_files[@]}"; do
+                  echo "Compiling $f via rocq compile ..."
+                  rocq compile "$f"
+                done
+              elif command -v coqc >/dev/null 2>&1; then
+                coqc --version
+                for f in "${v_files[@]}"; do
+                  echo "Compiling $f via coqc ..."
+                  coqc "$f"
+                done
+              else
+                echo "Error: neither rocq nor coqc found on PATH=$PATH" >&2
+                exit 127
+              fi
             '
 
   # ----------------------------------------------------------------------------
@@ -193,25 +204,23 @@ jobs:
       - name: Cache Arend Compiler JAR
         uses: actions/cache@v4
         with:
-          path: /tmp/arend
-          key: ${{ runner.os }}-arend-v1.10
+          path: /tmp/arend-cli
+          key: ${{ runner.os }}-arend-cli-v1.10
 
       - name: Download Arend v1.10 Compiler JAR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/arend
-          if [ -z "$(find /tmp/arend -maxdepth 1 -type f -name '*.jar' -print -quit)" ]; then
-            gh release download v1.10 --repo JetBrains/Arend --pattern "*.jar" --dir /tmp/arend \
-              || curl -fL https://github.com/JetBrains/Arend/releases/download/v1.10/Arend.jar -o /tmp/arend/Arend.jar
+          mkdir -p /tmp/arend-cli
+          if [ ! -s /tmp/arend-cli/Arend.jar ]; then
+            gh release download v1.10 --repo JetBrains/Arend --pattern "Arend.jar" --dir /tmp/arend-cli \
+              || curl -fL https://github.com/JetBrains/Arend/releases/download/v1.10/Arend.jar -o /tmp/arend-cli/Arend.jar
           fi
-          AREND_JAR=$(find /tmp/arend -maxdepth 1 -type f -name "*.jar" | head -n 1)
-          test -n "$AREND_JAR"
-          echo "AREND_JAR=$AREND_JAR" >> "$GITHUB_ENV"
+          test -s /tmp/arend-cli/Arend.jar
 
       - name: Typecheck Arend GuardrailTruncation Module
         run: |
-          java -jar "$AREND_JAR" "$GITHUB_WORKSPACE/arend"
+          java -jar /tmp/arend-cli/Arend.jar "$GITHUB_WORKSPACE/arend"
           test -n "$(find "$GITHUB_WORKSPACE/arend/bin" -name 'GuardrailTruncation.arc' -print -quit)"
 
   # ----------------------------------------------------------------------------
