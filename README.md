@@ -68,6 +68,15 @@ Verification complete. (Elapsed: 0ms | Status: Ω-VALID | 0 sorry)
 
 ---
 
+## Interactive Challenge Sandbox (Zero-Risk GitHub Pages)
+
+The [`docs/`](./docs/index.html) directory hosts a pure client-side **PCC & Snake Lemma Audit Sandbox** ready for one-click GitHub Pages deployment (`Settings → Pages → Deploy from branch: main /docs`):
+
+- **100% Browser-Local & Zero-Network (`connect-src 'none'`)**: Enforced via strict HTTP `Content-Security-Policy`; contains zero backend servers, zero API keys, zero credentials, and zero repository write permissions.
+- **Live Interactive Snake Chase & Dual Telemetry**: Visitors can launch verified upgrades (`EXTEND`, `REFACTOR`), trigger preset Red-Team exploits (`Sub-Critical κ Breach`, `Stealth Snake Bleed δ ≠ 0`, `Watchdog Exhaustion`, `Broken Exactness`), or submit custom Stage-1 commands while observing synchronized **Engineering Audit Logs** (left) and **Meta-Mathematical Echoes** (right).
+
+---
+
 ## Repository Architecture
 
 ```text

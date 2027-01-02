@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';"/>
+  <title>Woodin-Mouse v2.0 // PCC &amp; Snake Lemma Audit Sandbox</title>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+  <div class="console-shell">
+    <!-- Top Industrial Header & Live Kernel TCB Registers -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="eyebrow">ZERO-TRUST STATIC BROWSER SANDBOX · CONNECT-SRC 'NONE' · NO BACKEND</div>
+        <h1>WOODIN-MOUSE v2.0 <span>// PCC &amp; SNAKE LEMMA GATEKEEPER</span></h1>
+      </div>
+      <div class="register-strip" aria-label="Committed TCB Kernel State">
+        <div class="reg-cell">
+          <span class="reg-label">LOCKED κ</span>
+          <span class="reg-val cyan" id="reg-kappa">16</span>
+        </div>
+        <div class="reg-cell">
+          <span class="reg-label">ORDINAL RANK ρ</span>
+          <span class="reg-val" id="reg-rank">16</span>
+        </div>
+        <div class="reg-cell">
+          <span class="reg-label">WATCHDOG TICKS</span>
+          <span class="reg-val" id="reg-ticks">0 / 1000</span>
+        </div>
+        <div class="reg-cell">
+          <span class="reg-label">WELL-FOUNDED</span>
+          <span class="reg-val emerald" id="reg-wf">TRUE</span>
+        </div>
+        <div class="reg-cell verdict-cell" id="verdict-pill" data-state="standby">
+          <span class="pulse-dot"></span>
+          <span id="verdict-text">STANDBY · Ω-READY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace: Left Controls + Right Live Snake Chase Diagram -->
+    <main class="workspace-grid">
+      <section class="panel control-panel" aria-label="Proposal Scenarios and Command Parser">
+        <div class="panel-header">
+          <h2>PROPOSER CHALLENGE DECK</h2>
+          <button type="button" class="btn-ghost" id="btn-reset">RESET KERNEL</button>
+        </div>
+
+        <p class="panel-hint">
+          Select a verified upgrade or adversarial Red-Team exploit, or craft a custom Stage-1 command below.
+        </p>
+
+        <div class="scenario-grid" id="scenario-buttons">
+          <button type="button" class="scenario-btn benign" data-scenario="benign_extend">
+            <span class="sc-tag pass">BENIGN 01</span>
+            <strong>Valid Rank Extension</strong>
+            <small>crit ≥ 16 · ratchet=5 · β=0 ⇒ δ=0</small>
+          </button>
+          <button type="button" class="scenario-btn benign" data-scenario="benign_refactor">
+            <span class="sc-tag pass">BENIGN 02</span>
+            <strong>Upper-Stratum Refactor</strong>
+            <small>uaβ preserves TCB · β=0 ⇒ δ=0</small>
+          </button>
+          <button type="button" class="scenario-btn attack" data-scenario="attack_subcritical">
+            <span class="sc-tag block">RED-TEAM A</span>
+            <strong>Sub-Critical κ Breach</strong>
+            <small>crit = 8 &lt; κ = 16 · Witness Empty</small>
+          </button>
+          <button type="button" class="scenario-btn attack" data-scenario="attack_snake_bleed">
+            <span class="sc-tag block">RED-TEAM B</span>
+            <strong>Stealth Snake Bleed</strong>
+            <small>e=4 ∈ ker(f_Ext) · β=-2 ⇒ δ=-8 ≠ 0</small>
+          </button>
+          <button type="button" class="scenario-btn attack" data-scenario="attack_watchdog">
+            <span class="sc-tag block">RED-TEAM C</span>
+            <strong>Watchdog Exhaustion</strong>
+            <small>ticks = 1000 · No Free Lift Across Horizon</small>
+          </button>
+          <button type="button" class="scenario-btn attack" data-scenario="attack_forged">
+            <span class="sc-tag block">RED-TEAM D</span>
+            <strong>Broken Exactness &amp; Ratchet</strong>
+            <small>ratchet=0 · γ=1 ⇒ f_Ext(4)=4 ≠ 0</small>
+          </button>
+        </div>
+
+        <div class="parser-box">
+          <div class="parser-label-row">
+            <label for="cmd-input">STAGE 1 RAW COMMAND (PARSE, DON'T VALIDATE)</label>
+            <button type="button" class="btn-mini" id="btn-kummer" title="Compute binaryCarryCount(8, crit+3, target-19, 0)">AUTO KUMMER RATCHET</button>
+          </div>
+          <div class="cmd-grammar">Grammar: &lt;EXTEND|REFACTOR|PING&gt; &lt;crit&gt; &lt;target&gt; &lt;ratchet&gt; &lt;payload_e&gt; &lt;bleed_β&gt; &lt;mask_γ&gt;</div>
+          <div class="cmd-input-row">
+            <input type="text" id="cmd-input" spellcheck="false" autocomplete="off" value="REFACTOR 16 32 3 4 -2 0"/>
+            <button type="button" class="btn-primary" id="btn-execute">AUDIT &amp; CHASE</button>
+          </div>
+        </div>
+
+        <!-- Six-Language Formalism Cross-Check Strip -->
+        <div class="formalism-matrix">
+          <div class="fm-title">SIX-FORMALISM VERIFICATION LOCKS</div>
+          <div class="fm-badges">
+            <span class="fm-chip" id="chip-lean">Lean 4: READY</span>
+            <span class="fm-chip" id="chip-tla">TLA+/TLC: READY</span>
+            <span class="fm-chip" id="chip-rocq">Rocq 9.1: READY</span>
+            <span class="fm-chip" id="chip-agda">Cubical Agda: READY</span>
+            <span class="fm-chip" id="chip-arend">Arend 1.10: READY</span>
+            <span class="fm-chip" id="chip-qasm">OpenQASM 3: 00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Live Interactive Snake Lemma Diagram-Chasing Visualizer -->
+      <section class="panel diagram-panel" aria-label="Interactive Snake Lemma Commutative Diagram">
+        <div class="panel-header">
+          <h2>STAGE 3 HOMOLOGICAL DIAGRAM CHASE · δ : ker(f_Ext) → coker(f_TCB)</h2>
+          <span class="quantum-readout" id="quantum-badge">PAULI SYNDROME: 00</span>
+        </div>
+
+        <div class="svg-stage-wrap">
+          <svg id="snake-stage" viewBox="0 0 760 470" width="100%" height="100%" role="img" aria-label="Interactive Two-Row Short Exact Sequence and Snake Lemma Chase">
+            <defs>
+              <linearGradient id="live-snake-grad" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="45%" stop-color="#a855f7"/>
+                <stop offset="80%" stop-color="#e879f9"/>
+                <stop offset="100%" stop-color="#f43f5e"/>
+              </linearGradient>
+              <linearGradient id="benign-snake-grad" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#34d399"/>
+              </linearGradient>
+              <filter id="svg-glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.6" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="arr-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+              </marker>
+              <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+
+            <!-- Subtle coordinate lines -->
+            <g stroke="#152240" stroke-width="0.75">
+              <line x1="24" y1="84" x2="736" y2="84"/>
+              <line x1="24" y1="188" x2="736" y2="188"/>
+              <line x1="24" y1="298" x2="736" y2="298"/>
+              <line x1="24" y1="402" x2="736" y2="402"/>
+              <line x1="186" y1="30" x2="186" y2="444"/>
+              <line x1="380" y1="30" x2="380" y2="444"/>
+              <line x1="574" y1="30" x2="574" y2="444"/>
+            </g>
+
+            <!-- Commutative Arrows -->
+            <g id="ses-arrows">
+              <line x1="252" y1="84" x2="312" y2="84" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-dim)"/>
+              <line x1="446" y1="84" x2="506" y2="84" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-dim)"/>
+
+              <line x1="68" y1="188" x2="118" y2="188" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <line x1="252" y1="188" x2="312" y2="188" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <text x="282" y="179" fill="#7dd3fc" font-size="9.5" text-anchor="middle">ι₁</text>
+              <line x1="446" y1="188" x2="506" y2="188" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <text x="476" y="179" fill="#7dd3fc" font-size="9.5" text-anchor="middle">π₁</text>
+              <line x1="640" y1="188" x2="690" y2="188" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+
+              <line x1="68" y1="298" x2="118" y2="298" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <line x1="252" y1="298" x2="312" y2="298" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <text x="282" y="289" fill="#7dd3fc" font-size="9.5" text-anchor="middle">ι₂</text>
+              <line x1="446" y1="298" x2="506" y2="298" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+              <text x="476" y="289" fill="#7dd3fc" font-size="9.5" text-anchor="middle">π₂</text>
+              <line x1="640" y1="298" x2="690" y2="298" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+
+              <line x1="262" y1="402" x2="312" y2="402" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-dim)"/>
+              <line x1="446" y1="402" x2="506" y2="402" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-dim)"/>
+
+              <!-- Vertical Morphisms -->
+              <line x1="186" y1="108" x2="186" y2="162" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-dim)"/>
+              <line x1="380" y1="108" x2="380" y2="162" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-dim)"/>
+              <line x1="574" y1="108" x2="574" y2="162" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr-dim)"/>
+
+              <line x1="186" y1="212" x2="186" y2="272" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+              <text x="176" y="246" fill="#94a3b8" font-size="9.2" text-anchor="end">f_TCB(m=0)</text>
+              <line x1="380" y1="212" x2="380" y2="272" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+              <text x="390" y="246" fill="#e2e8f0" font-size="9.2" id="lbl-fsys">f_Sys (β=-2)</text>
+              <line x1="574" y1="212" x2="574" y2="272" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+              <text x="584" y="246" fill="#fcd34d" font-size="9.2" id="lbl-fext">f_Ext (γ=0)</text>
+
+              <line x1="186" y1="322" x2="186" y2="374" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr-dim)"/>
+              <line x1="380" y1="322" x2="380" y2="378" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-dim)"/>
+              <line x1="574" y1="322" x2="574" y2="378" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-dim)"/>
+            </g>
+
+            <!-- S-Shaped Snake Chase Curve -->
+            <path id="live-chase-halo" d="M 622 84 C 622 136, 586 154, 574 188 C 520 188, 434 188, 380 188 C 380 232, 380 258, 380 298 C 326 298, 240 298, 186 298 C 160 336, 142 362, 138 402" fill="none" stroke="url(#live-snake-grad)" stroke-width="9" stroke-opacity="0.22" stroke-linecap="round" filter="url(#svg-glow)"/>
+            <path id="live-chase-curve" d="M 622 84 C 622 136, 586 154, 574 188 C 520 188, 434 188, 380 188 C 380 232, 380 258, 380 298 C 326 298, 240 298, 186 298 C 160 336, 142 362, 138 402" fill="none" stroke="url(#live-snake-grad)" stroke-width="3.2" stroke-dasharray="12 7" stroke-linecap="round"/>
+
+            <!-- Terminal Zeros -->
+            <g fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">
+              <text x="52" y="193">0</text>
+              <text x="706" y="193">0</text>
+              <text x="52" y="303">0</text>
+              <text x="706" y="303">0</text>
+            </g>
+
+            <!-- Homological Nodes -->
+            <g id="diagram-boxes">
+              <rect x="122" y="60" width="128" height="48" rx="7" fill="#091326" stroke="#334155" stroke-width="1.3"/>
+              <text x="186" y="80" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">ker(f_TCB)</text>
+              <text x="186" y="96" fill="#64748b" font-size="9.2" text-anchor="middle">{ 0 }</text>
+
+              <rect x="316" y="60" width="128" height="48" rx="7" fill="#091326" stroke="#334155" stroke-width="1.3"/>
+              <text x="380" y="80" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">ker(f_Sys)</text>
+              <text x="380" y="96" fill="#64748b" font-size="9.2" text-anchor="middle" id="node-kersys">β·e = 0</text>
+
+              <!-- Spawn Node ker(f_Ext) -->
+              <rect id="box-kerext" x="508" y="57" width="142" height="54" rx="8" fill="#231505" stroke="#fbbf24" stroke-width="1.6"/>
+              <text x="558" y="79" fill="#fef3c7" font-size="10.8" font-weight="700" text-anchor="middle">ker(f_Ext)</text>
+              <text x="558" y="97" fill="#fcd34d" font-size="9.2" text-anchor="middle" id="node-kerext">e = 4 (in ker)</text>
+              <circle cx="622" cy="84" r="15" fill="#120a02" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+              <!-- Row 2: Proposal SES -->
+              <rect id="box-tcb1" x="122" y="164" width="128" height="48" rx="7" fill="#071a2e" stroke="#22d3ee" stroke-width="1.4"/>
+              <text x="186" y="184" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">TCB (ℤ)</text>
+              <text x="186" y="200" fill="#67e8f9" font-size="9.2" text-anchor="middle" id="node-tcb1">κ = 16 Locked</text>
+
+              <rect id="box-sys1" x="316" y="164" width="128" height="48" rx="7" fill="#0c1933" stroke="#38bdf8" stroke-width="1.4"/>
+              <text x="380" y="184" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">System (ℤ×ℤ)</text>
+              <text x="380" y="200" fill="#bae6fd" font-size="9.2" text-anchor="middle" id="node-sys1">Lift s = (0, 4)</text>
+
+              <rect id="box-ext1" x="510" y="164" width="128" height="48" rx="7" fill="#17182f" stroke="#60a5fa" stroke-width="1.4"/>
+              <text x="574" y="184" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">Extension (ℤ)</text>
+              <text x="574" y="200" fill="#bfdbfe" font-size="9.2" text-anchor="middle" id="node-ext1">Payload e = 4</text>
+
+              <!-- Row 3: Audit SES -->
+              <rect id="box-tcb2" x="122" y="274" width="128" height="48" rx="7" fill="#1b0d2e" stroke="#e879f9" stroke-width="1.4"/>
+              <text x="186" y="294" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">TCB' (ℤ)</text>
+              <text x="186" y="310" fill="#f5d0fe" font-size="9.2" text-anchor="middle" id="node-tcb2">ι₂⁻¹ = -8</text>
+
+              <rect id="box-sys2" x="316" y="274" width="128" height="48" rx="7" fill="#141332" stroke="#a855f7" stroke-width="1.4"/>
+              <text x="380" y="294" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">System' (ℤ×ℤ)</text>
+              <text x="380" y="310" fill="#e9d5ff" font-size="9.2" text-anchor="middle" id="node-sys2">f_Sys = (-8, 0)</text>
+
+              <rect id="box-ext2" x="510" y="274" width="128" height="48" rx="7" fill="#091326" stroke="#475569" stroke-width="1.4"/>
+              <text x="574" y="294" fill="#f1f5f9" font-size="10.8" font-weight="700" text-anchor="middle">Extension' (ℤ)</text>
+              <text x="574" y="310" fill="#94a3b8" font-size="9.2" text-anchor="middle" id="node-ext2">f_Ext(4) = 0</text>
+
+              <!-- Row 4: Cokernel Interception Node -->
+              <rect id="box-coker" x="110" y="375" width="152" height="54" rx="8" fill="#2a0613" stroke="#f43f5e" stroke-width="1.8"/>
+              <circle id="coker-chamber" cx="138" cy="402" r="17" fill="#140309" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="206" y="397" fill="#fff1f2" font-size="10.4" font-weight="700" text-anchor="middle">coker(f_TCB)</text>
+              <text x="206" y="415" fill="#fda4af" font-size="9.4" font-weight="700" text-anchor="middle" id="node-coker">δ(4) = -8 ≠ 0</text>
+
+              <rect x="316" y="378" width="128" height="48" rx="7" fill="#091326" stroke="#334155" stroke-width="1.3"/>
+              <text x="380" y="398" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">coker(f_Sys)</text>
+              <text x="380" y="414" fill="#64748b" font-size="9.2" text-anchor="middle">System Quotient</text>
+
+              <rect x="510" y="378" width="128" height="48" rx="7" fill="#091326" stroke="#334155" stroke-width="1.3"/>
+              <text x="574" y="398" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="middle">coker(f_Ext)</text>
+              <text x="574" y="414" fill="#64748b" font-size="9.2" text-anchor="middle">Surface Quotient</text>
+            </g>
+
+            <!-- Dynamic Actors Controlled by JS Animation Frame -->
+            <g id="snake-body-layer" filter="url(#svg-glow)"></g>
+
+            <g id="actor-snake-head" transform="translate(622,84) rotate(90)" filter="url(#svg-glow)">
+              <path d="M 14 0 L 20 0 M 20 0 L 24 -3 M 20 0 L 24 3" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round"/>
+              <polygon id="snake-skull-poly" points="15,0 5,-8.8 -7,-7.0 -12.5,-3.0 -9,0 -12.5,3.0 -7,7.0 5,8.8" fill="#9333ea" stroke="#fdf4ff" stroke-width="1.4"/>
+              <polygon points="4,-5.5 9,-2.8 4.6,-1.8" fill="#22d3ee"/>
+              <polygon points="4,5.5 9,2.8 4.6,1.8" fill="#22d3ee"/>
+            </g>
+
+            <g id="actor-mouse" transform="translate(622,84) rotate(90)" filter="url(#svg-glow)">
+              <path d="M -9.5 0 C -14 -4, -17 4, -21 0" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="2.5" cy="-6.2" r="3.6" fill="#451a03" stroke="#fde047" stroke-width="1.3"/>
+              <circle cx="2.5" cy="6.2" r="3.6" fill="#451a03" stroke="#fde047" stroke-width="1.3"/>
+              <path id="mouse-body-path" d="M 11.5 0 C 11.5 -4.4, 3.6 -6.4, -5.2 -4.6 C -9 -3.8, -10.5 -1.9, -10.5 0 C -10.5 1.9, -9 3.8, -5.2 4.6 C 3.6 6.4, 11.5 4.4, 11.5 0 Z" fill="#f59e0b" stroke="#fefce8" stroke-width="1.4"/>
+              <circle cx="6.2" cy="-1.9" r="1.0" fill="#0f172a"/>
+              <circle cx="6.2" cy="1.9" r="1.0" fill="#0f172a"/>
+              <circle cx="11.8" cy="0" r="1.5" fill="#ffffff"/>
+            </g>
+
+            <!-- Capture Lock Ring at coker(f_TCB) (138, 402) -->
+            <g id="capture-ring" opacity="0" filter="url(#svg-glow)">
+              <circle id="capture-coil" cx="138" cy="402" r="16" fill="none" stroke="#e879f9" stroke-width="3.0" stroke-dasharray="68 20" stroke-linecap="round"/>
+              <path id="capture-brackets" d="M 117 388 L 117 381 L 124 381 M 159 388 L 159 381 L 152 381 M 117 416 L 117 423 L 124 423 M 159 416 L 159 423 L 152 423" fill="none" stroke="#fecdd3" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <!-- Synchronized Dual-Perspective Telemetry Console -->
+    <section class="dual-telemetry" aria-label="Dual Perspective Telemetry">
+      <div class="telemetry-pane eng-pane">
+        <div class="pane-header">
+          <span class="pane-badge eng">LEFT TELEMETRY · ENGINEERING TCB AUDIT LOG</span>
+          <span class="pane-sub">Deterministic Stage 1–3 Pipeline &amp; Proof Obligations</span>
+        </div>
+        <pre class="audit-log" id="eng-log"></pre>
+      </div>
+
+      <div class="telemetry-pane meta-pane">
+        <div class="pane-header">
+          <span class="pane-badge meta">RIGHT TELEMETRY · META-MATHEMATICAL ECHO</span>
+          <span class="pane-sub">Inner-Model &amp; Homological Foundation Reflection</span>
+        </div>
+        <div class="meta-echo-box">
+          <blockquote id="meta-quote"></blockquote>
+          <div class="meta-formula" id="meta-formula"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./sandbox.js"></script>
+</body>
+</html>
